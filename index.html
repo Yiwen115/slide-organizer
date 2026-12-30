@@ -95,13 +95,16 @@ footer #status{color:#0b4f4a;font-weight:700}
 <script>
 const $=s=>document.querySelector(s),EMU=914400;
 let decks={first:null,second:null},deckNames={first:'',second:''},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={x:68,y:68,w:32,h:32},fontZh='Microsoft JhengHei',fontEn='Calibri',logoRemoved=false,pickTarget='',pickedBg='',organized=false;
+// 免費 AI 後端（Cloudflare Workers AI）：只存後端網址，沒有金鑰；沒設定或失敗就用本機整理
+let aiBackend=(new URLSearchParams(location.search).get('ai')||localStorage.getItem('slideAiBackend')||'').replace(/\/$/,'');
+const SUBTITLE_TOP=90; // 每頁最下面留一行字幕區，內容不侵入 y>=90
 const tabs=['檔案','常用','排版','圖源確認','檢查','匯出'];
 function el(tag,txt,fn){let e=document.createElement(tag);e.textContent=txt||'';if(fn)e.onclick=fn;return e}
 
 const logoCache=new Map();
 function fontStack(){return '"'+fontEn+'","'+fontZh+'","PingFang TC","Noto Sans TC",sans-serif'}
 function isCjk(ch){return /[㐀-鿿豈-﫿　-〿＀-￯]/.test(ch)}
-function fontRuns(text,base){ // Chinese in JhengHei, English/numbers in Calibri/Arial
+function fontRuns(text,base){ // Chinese in JhengHei, English/numbers unified in Calibri (cover included, no serif exception)
  let runs=[],cur='',curCjk=null;
  for(let ch of String(text)){let c=isCjk(ch);
   if(curCjk===null||c===curCjk||/\s/.test(ch)){cur+=ch;if(!/\s/.test(ch))curCjk=c}
@@ -343,6 +346,41 @@ const KNOWN_SOURCES={
  '27-1':{rights:'待確認',rightsNote:'找不到底圖與紅線繪製者，教育非營利也不能保證公開可用',terms:'',alt:'替代：用公有領域清代地圖或政府開放底圖自己重繪航線並標自製',name:'待確認（清代台灣正口對渡航線示意）',author:'底圖與紅線繪製者待確認',url:'',license:'待確認',keyword:'清代 台灣 正口 對渡 航線圖',status:'pending'},
  '29-1':{rights:'待確認',rightsNote:'找不到原圖與拍攝者，教育非營利也不能保證公開可用',terms:'',alt:'替代：Wikimedia Commons或Openverse找CC0海灘夕陽照',name:'待確認（海灘夕陽照片）',author:'拍攝者與地點待確認',url:'',license:'待確認',keyword:'海灘 夕陽 thanks 簡報 背景',status:'pending'}
 };
+
+// ---- replacement images for rights-blocked / pending pictures (checked on Wikimedia Commons) ----
+function commonsFile(file){return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width=1280'}
+const ALT_SOURCES={
+ '5-1':{title:"Gama route 1（達伽馬第一次航行路線圖）",author:'PhiLiP',year:'2008',source:'Wikimedia Commons',license:'CC BY-SA 4.0，須署名、相同方式分享',url:'https://commons.wikimedia.org/wiki/File:Gama_route_1.svg',file:'Gama route 1.svg',apa:"PhiLiP. (2008). Gama route 1 [Map]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Gama_route_1.svg"},
+ '8-1':{title:'Nantes - Galeón Andalucía - 13（安達魯西亞號仿古帆船）',author:'François de Dijon',year:'2018',source:'Wikimedia Commons',license:'CC BY-SA 4.0，須署名、相同方式分享',url:'https://commons.wikimedia.org/wiki/File:Nantes_-_Gale%C3%B3n_Andaluc%C3%ADa_-_13.jpg',file:'Nantes - Galeón Andalucía - 13.jpg',apa:"François de Dijon. (2018). Nantes - Galeón Andalucía - 13 [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Nantes_-_Gale%C3%B3n_Andaluc%C3%ADa_-_13.jpg"},
+ '9-1':{title:"Magellan's voyage MK（麥哲倫環球航行圖）",author:'MesserWoland、Petr Dlouhý，衍生版 B. Jankuloski',year:'2010',source:'Wikimedia Commons',license:'CC BY-SA 3.0，須署名、相同方式分享',url:'https://commons.wikimedia.org/wiki/File:Magellan%27s_voyage_MK.svg',file:"Magellan's voyage MK.svg",note:'圖上標籤為馬其頓文，換圖後請確認可接受或自行加中文說明',apa:"MesserWoland, & Dlouhý, P. (2010). Magellan's voyage MK [Map]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Magellan%27s_voyage_MK.svg"},
+ '16-1':{title:'VOC-Amsterdam（VOC阿姆斯特丹商會徽章）',author:'Golradir（依歷史徽章重繪）',year:'2006',source:'Wikimedia Commons',license:'公有領域（Public domain）',url:'https://commons.wikimedia.org/wiki/File:VOC-Amsterdam.svg',file:'VOC-Amsterdam.svg',apa:"Golradir. (2006). VOC-Amsterdam [Emblem]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:VOC-Amsterdam.svg"},
+ '17-1':{title:'Penning op het 100-jarig bestaan der V.O.C.（VOC百年紀念章，含六商會盾徽）',author:'Reinier Arondeaux，1702；Museum Rotterdam典藏攝影',year:'1702',source:'Wikimedia Commons／Museum Rotterdam',license:'CC BY-SA 3.0，須署名、相同方式分享',url:'https://commons.wikimedia.org/wiki/File:Penning_op_het_100-jarig_bestaan_der_V.O.C._objectnr_57479(2).JPG',file:'Penning op het 100-jarig bestaan der V.O.C. objectnr 57479(2).JPG',note:'這是含六商會盾徽的紀念章，不是六商會位置地圖，位置說明請保留文字或自行重繪',apa:"Arondeaux, R. (1702). Penning op het 100-jarig bestaan der V.O.C. [Medal]. Museum Rotterdam, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Penning_op_het_100-jarig_bestaan_der_V.O.C._objectnr_57479(2).JPG"},
+ '19-1':{title:'Replica van VOC-schip Prins Willem（VOC船複製品）',author:'Rob Bogaerts (Anefo)',year:'1985',source:'Nationaal Archief，經Wikimedia Commons',license:'CC0 1.0，可自由使用',url:'https://commons.wikimedia.org/wiki/File:Replica_van_VOC-schip_verscheept_van_Makkum_naar_Amsterdam_de_%22Prins_Willem%22_nabij_-_NA_-_933-3692.jpg',file:'Replica van VOC-schip verscheept van Makkum naar Amsterdam de "Prins Willem" nabij - NA - 933-3692.jpg',apa:"Bogaerts, R. (1985). Replica van VOC-schip Prins Willem [Photograph]. Nationaal Archief, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Replica_van_VOC-schip_verscheept_van_Makkum_naar_Amsterdam_de_%22Prins_Willem%22_nabij_-_NA_-_933-3692.jpg"},
+ '21-1':{title:'馬公風櫃尾荷蘭城堡（澎湖蛇頭山）',author:'吳沛芸',year:'2013',source:'Wikimedia Commons',license:'CC BY-SA 3.0，須署名、相同方式分享',url:'https://commons.wikimedia.org/wiki/File:%E9%A6%AC%E5%85%AC%E9%A2%A8%E6%AB%83%E5%B0%BE%E8%8D%B7%E8%98%AD%E5%9F%8E%E5%A0%A1_peiiunwu.jpg',file:'馬公風櫃尾荷蘭城堡 peiiunwu.jpg',apa:"吳沛芸. (2013). 馬公風櫃尾荷蘭城堡 [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:%E9%A6%AC%E5%85%AC%E9%A2%A8%E6%AB%83%E5%B0%BE%E8%8D%B7%E8%98%AD%E5%9F%8E%E5%A0%A1_peiiunwu.jpg"},
+ '25-1':{title:'Fort Santo Domingo 2020-11-13（淡水紅毛城建築，無學童合照）',author:'T Gordon Cheng',year:'2020',source:'Wikimedia Commons',license:'CC BY-SA 4.0，須署名、相同方式分享',url:'https://commons.wikimedia.org/wiki/File:Fort_Santo_Domingo_2020-11-13.jpg',file:'Fort Santo Domingo 2020-11-13.jpg',apa:"Cheng, T. G. (2020). Fort Santo Domingo 2020-11-13 [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Fort_Santo_Domingo_2020-11-13.jpg"},
+ '27-1':{title:'Map of Taiwan 1901（台灣地圖，可作對渡航線底圖）',author:'James W. Davidson編，T. Obanawa描繪，N. Nagai雕版',year:'1901',source:'Wikimedia Commons',license:'公有領域（Public domain）',url:'https://commons.wikimedia.org/wiki/File:Map_of_Taiwan_1901.jpg',file:'Map of Taiwan 1901.jpg',note:'這是底圖、不是清代對渡航線圖本身，航線與正口標示須自行加上並註明自製',apa:"Davidson, J. W. (1901). Map of Taiwan [Map]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Map_of_Taiwan_1901.jpg"},
+ '29-1':{title:'Beach sunset（海灘夕陽，Playa de la Misericordia）',author:'Quino Al',year:'2016',source:'Wikimedia Commons（原載Unsplash）',license:'CC0 1.0，可自由使用',url:'https://commons.wikimedia.org/wiki/File:Beach_sunset_(Unsplash).jpg',file:'Beach sunset (Unsplash).jpg',apa:"Quino Al. (2016). Beach sunset [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Beach_sunset_(Unsplash).jpg"}
+};
+async function swapToAlt(im,alt,btn){
+ if(!alt)return;
+ let old={x:im.x,y:im.y,w:im.w,h:im.h};
+ if(btn){btn.disabled=true;btn.textContent='換圖中…'}
+ try{
+  let r=await fetch(commonsFile(alt.file));
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  let blob=await r.blob();
+  let data=await new Promise((res,rej)=>{let fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob)});
+  let nat=await new Promise((res,rej)=>{let i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=data});
+  im.data=data;im.w=nat.naturalWidth;im.h=nat.naturalHeight;
+  fitBox(im,old.x,old.y,old.w,old.h);
+  im.srcName=alt.source;im.author=alt.author+'，'+alt.year;im.url=alt.url;im.license=alt.license;im.apa=alt.apa;
+  im.source=alt.apa;im.confirmed=false;im.altError='';
+  im.candidate={...(im.candidate||{}),rights:'可用',rightsNote:'已換成替代圖，照'+alt.license+'使用並保留下方圖片來源',status:'checked',altInfo:alt};
+ }catch(e){
+  im.altError='替代圖載入失敗，原圖未更換，請點下方替代圖連結下載後自行換圖';
+ }
+ render();
+}
 function findCandidate(page,idx,sl){
  let known=KNOWN_SOURCES[page+'-'+idx];
  if(known)return {...known};
@@ -377,6 +415,8 @@ function distribute(lines,x,y,w,h,size,color,bold){
  return lines.map((l,i)=>({...l,x:x,y:start+i*step,w:w,h:Math.max(step,4),size:size,color:color||l.color||'#1c2b29',bold:!!bold,lineSpacing:1.35}))}
 function layoutSlide(sl,i){
  let kind=slideKind(sl,i);sl.kind=kind;
+ let ap=sl.aiParams||{}; // 後端 AI 排版參數（已夾範圍），沒有就用本機預設
+ let titleSize=ap.titleSize||null,bodySize=ap.bodySize||null,imgScale=ap.imageScale||1;
  let imgs=sl.elements.filter(e=>e.type=='image'&&!e.isBg);
  let lines=textLines(sl);
  let pageno=lines.find(l=>l.text.trim()==String(i+1));lines=lines.filter(l=>l!==pageno);
@@ -385,33 +425,70 @@ function layoutSlide(sl,i){
  let els=[];
  if(kind=='cover'){
   // text in the right white area, never over the LOGO / green arrow on the left
-  if(title)els.push({...title,x:38,y:13,w:58,h:26,size:40,bold:true,color:'#111111',align:'center',lineSpacing:1.2});
-  els.push(...distribute(rest,38,44,56,20,24,'#1c2b29',false).map(e=>({...e,align:'center'})));
+  if(title)els.push({...title,x:38,y:13,w:58,h:26,size:titleSize||40,bold:true,color:'#111111',align:'center',lineSpacing:1.2});
+  els.push(...distribute(rest,38,44,56,20,bodySize||24,'#1c2b29',false).map(e=>({...e,align:'center'})));
  }else if(kind=='catalog'){
   let head=lines.find(l=>/field of maritime|目錄|contents/i.test(l.text))||title;
   let list=lines.filter(l=>l!==head);
-  if(head)els.push({...head,x:3,y:36,w:31,h:28,size:30,bold:true,color:'#ffffff',lineSpacing:1.25});
-  els.push(...distribute(list,47,13,50,74,21,'#1c2b29',false).map(e=>({...e,bullet:true})));
+  if(head)els.push({...head,x:3,y:36,w:31,h:28,size:titleSize||30,bold:true,color:'#ffffff',lineSpacing:1.25});
+  els.push(...distribute(list,47,13,50,74,bodySize||21,'#1c2b29',false).map(e=>({...e,bullet:true})));
  }else if(kind=='image'){
   let hasText=lines.length>0;
-  let areaW=hasText?52:60;
-  if(imgs.length==1)fitBox(imgs[0],4,7,areaW,76);
+  let areaW=(hasText?52:60)*imgScale,areaH=76*imgScale; // 圖片自然調整大小，不變形
+  if(imgs.length==1)fitBox(imgs[0],4,7,Math.min(areaW,hasText?54:66),Math.min(areaH,80));
   else{let cols=2,rows=Math.ceil(imgs.length/cols);
    imgs.forEach((im,j)=>fitBox(im,4+(j%cols)*(areaW/cols),7+Math.floor(j/cols)*(76/rows),areaW/cols-2,76/rows-3))}
   els.push(...imgs);
   if(hasText){
-   if(title)els.push({...title,x:60,y:8,w:37,h:18,size:30,bold:true,color:'#1c2b29',lineSpacing:1.2});
+   if(title)els.push({...title,x:60,y:8,w:37,h:18,size:titleSize||30,bold:true,color:'#1c2b29',lineSpacing:1.2});
    // body in right column, ends above the teacher zone
    let top=title?30:10,bottom=Math.min(64,teacher.y-3);
-   els.push(...distribute(rest,60,top,37,Math.max(10,bottom-top),20,'#1c2b29',false));
+   els.push(...distribute(rest,60,top,37,Math.max(10,bottom-top),bodySize||20,'#1c2b29',false));
   }
  }else{ // pure text: distribute over the whole slide, never one lump at the top
-  if(title)els.push({...title,x:7,y:8,w:86,h:15,size:36,bold:true,color:'#1c2b29',lineSpacing:1.2});
+  if(title)els.push({...title,x:7,y:8,w:86,h:15,size:titleSize||36,bold:true,color:'#1c2b29',lineSpacing:1.2});
   let w=teacher.x-12; // keep clear of teacher zone on the right
-  els.push(...distribute(rest,7,27,Math.max(40,w),62,22,'#1c2b29',false));
+  els.push(...distribute(rest,7,27,Math.max(40,w),60,bodySize||22,'#1c2b29',false)); // 底部留一行字幕
  }
- if(pageno)els.push({...pageno,x:3,y:93,w:8,h:5,size:12,color:'#5a716c',bold:false});
+ if(pageno)els.push({...pageno,x:3,y:85,w:8,h:5,size:12,color:'#5a716c',bold:false}); // 頁碼避開底部字幕行
  sl.elements=els;
+}
+// ---- 免費 AI 後端串接：送頁面文字與圖片資訊（不送圖片檔案），回 JSON 排版參數 ----
+// 後端沒設定、逾時、額度用完或回格式錯誤，一律退回本機整理，不中斷、不付費
+async function askAiBackend(){
+ if(!aiBackend)return null;
+ let payload={slides:slides.map((sl,i)=>{
+  let lines=textLines(sl);let n=0;
+  return {page:i+1,kind:sl.kind||slideKind(sl,i),
+   title:lines[0]?lines[0].text.slice(0,120):'',
+   lines:lines.slice(1,15).map(l=>l.text.slice(0,160)),
+   images:sl.elements.filter(e=>e.type=='image').map(im=>{n++;
+    return {idx:n,source:(im.srcName||''),license:(im.license||''),
+     rights:(im.candidate&&im.candidate.rights)||'',hasAlt:!!ALT_SOURCES[(i+1)+'-'+n]}})}})};
+ let ctl=new AbortController();let timer=setTimeout(()=>ctl.abort(),30000);
+ try{
+  let r=await fetch(aiBackend+'/api/layout',{method:'POST',
+   headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});
+  let data=await r.json().catch(()=>null);
+  if(!r.ok||!data||!data.ok||!Array.isArray(data.slides))return null;
+  return data;
+ }catch(e){return null}finally{clearTimeout(timer)}
+}
+function applyAiParams(data){
+ let used=0;
+ data.slides.forEach(sp=>{
+  let sl=slides[sp.page-1];if(!sl)return;
+  let clamp=(v,lo,hi,d)=>{let n=+v;return isFinite(n)?Math.min(hi,Math.max(lo,n)):d};
+  sl.aiParams={titleSize:Math.round(clamp(sp.titleSize,24,44,32)),
+   bodySize:Math.round(clamp(sp.bodySize,16,28,20)),
+   imageScale:clamp(sp.imageScale,0.7,1.2,1),note:String(sp.note||'').slice(0,120)};
+  // 授權判斷只當提醒顯示，不覆蓋已核對的圖源與替代圖
+  (sp.images||[]).forEach(ai=>{
+   let im=sl.elements.filter(e=>e.type=='image')[ai.idx-1];if(!im)return;
+   im.aiRightsNote='AI判斷：'+(ai.rights||'待確認')+(ai.reason?'，'+ai.reason:'')+
+    (ai.altSuggestion?'，替代建議：'+ai.altSuggestion:'')});
+  used++});
+ return used;
 }
 async function aiOrganize(){
  if(!decks.first){alert('先上傳第一版原始檔');return}
@@ -425,10 +502,20 @@ async function aiOrganize(){
  });
  if(logoRemoved)await applyLogoState();
  organized=true;tab='圖源確認';
- $('#status').textContent='AI整理完成，圖源候選已先填好，請確認或改錯的';
+ $('#status').textContent='本機AI整理完成'+(aiBackend?'，正在問免費AI後端排版建議…':'，圖源候選已先填好，請確認或改錯的');
  render();
+ if(aiBackend){
+  let data=await askAiBackend();
+  if(data&&applyAiParams(data)){
+   slides.forEach((sl,i)=>layoutSlide(sl,i)); // 套後端參數重排，字幕行與老師區規則不變
+   $('#status').textContent='AI整理完成（免費AI後端排版建議已套用），圖源候選已先填好，請確認或改錯的';
+  }else{
+   $('#status').textContent='AI後端沒回應，已用本機AI整理完成，圖源候選已先填好，請確認或改錯的';
+  }
+  render();
+ }
 }
-function allImages(){let out=[];slides.forEach((sl,i)=>sl.elements.filter(e=>e.type=='image').forEach(im=>out.push({im,page:i+1})));return out}
+function allImages(){let out=[];slides.forEach((sl,i)=>{let n=0;sl.elements.filter(e=>e.type=='image').forEach(im=>{n++;out.push({im,page:i+1,idx:n})})});return out}
 function unconfirmedCount(){return allImages().filter(x=>!x.im.confirmed).length}
 function hint(t){let s=el('span',t);s.className='hint';return s}
 function primaryBtn(t,fn){let b=el('button',t,fn);b.className='primary';return b}
@@ -436,7 +523,7 @@ function render(){renderTabs();let bar=$('#bar');bar.innerHTML='';
  $('#decks').innerHTML='第一版原始檔：<b>'+(deckNames.first||'未上傳')+'</b>　第二版範例改版：<b>'+(deckNames.second||'未上傳')+'</b>';
  if(tab=='檔案'){bar.append(primaryBtn('上傳第一版原始檔',()=>pick('.pptx','first')),primaryBtn('上傳第二版範例改版',()=>pick('.pptx','second')),primaryBtn('AI整理',aiOrganize),logoBtn(),hint('內容保留原始檔，版面與背景照第二版範例，LOGO不亂加亂改'))}
  if(tab=='常用'){let s=el('select');['Microsoft JhengHei','PMingLiU','DFKai-SB'].forEach(f=>{let o=el('option',f=='Microsoft JhengHei'?'中文：微軟正黑體':(f=='PMingLiU'?'中文：新細明體':'中文：標楷體'));o.value=f;s.append(o)});s.value=fontZh;s.onchange=()=>{fontZh=s.value;renderStage()};
-  let s2=el('select');['Calibri','Arial'].forEach(f=>{let o=el('option','英文：'+f);o.value=f;s2.append(o)});s2.value=fontEn;s2.onchange=()=>{fontEn=s2.value;renderStage()};
+  let s2=el('select');['Calibri'].forEach(f=>{let o=el('option','英文：'+f);o.value=f;s2.append(o)});s2.value=fontEn;s2.onchange=()=>{fontEn=s2.value;renderStage()};
   bar.append(s,s2,hint('中文微軟正黑體、英文不用微軟正黑體，匯出分別寫入PPTX'))}
  if(tab=='排版'){bar.append(primaryBtn('AI整理',aiOrganize),el('button','挑背景',()=>{tab='背景';render()}),logoBtn(),hint('稍微排版不擠不壓圖不切字，圖片可適當縮小移位'))}
  if(tab=='背景'){bar.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>{sl.bgData='';sl.bgOrig=''});render()}),logoBtn(),hint('右側列出第二版擷取到的背景，自己挑一張套用'))}
@@ -474,7 +561,7 @@ function renderStage(){let cb=currentBg();$('#bg').src=cb||'';$('#bg').style.dis
    addEventListener('pointermove',mv);addEventListener('pointerup',up)};box.append(d)});
  s.elements.filter(e=>e.type=='image').forEach(e=>{let st=sourceText(e);if(!st)return;
   let p=el('div',st);p.className='srcbox';
-  let sy=e.y+e.h+1;if(sy>90)sy=Math.max(2,e.y-7);
+  let sy=e.y+e.h+1;if(sy>SUBTITLE_TOP-5)sy=Math.max(2,e.y-7); // 圖源避開底部字幕行
   let sw=Math.max(e.w,30);if(e.x<teacher.x)sw=Math.min(sw,teacher.x-e.x);
   Object.assign(p.style,{left:e.x+'%',top:sy+'%',width:sw+'%',fontSize:(11*0.104)+'cqw',fontFamily:fontStack()});
   box.append(p)})}
@@ -506,7 +593,7 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
   p.append(brow);
   let list=allImages();
   if(!list.length){let e=el('div','沒有圖片\\n確認完成，可下載第三版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
-  list.forEach(({im,page})=>{
+  list.forEach(({im,page,idx})=>{
    let box=el('div');box.style.cssText='border-top:1px solid #dde6e3;padding:12px 0';
    let filled=!!sourceText(im);
    let head=el('div','第'+page+'頁・'+(im.confirmed?'已確認':(im.candidate?(im.candidate.status=='checked'?'已核對候選，待你確認':'候選待確認'):(filled?'待確認':'待填來源'))));
@@ -530,8 +617,30 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
    let rbox=el('div');rbox.style.cssText='margin:8px 0;padding:10px;border:1px solid '+(rights=='可用'?'#0b6b5e':(rights=='待確認'?'#b7950b':'#c0392b'))+';background:'+(rights=='可用'?'#eef7f4':(rights=='待確認'?'#fdf8e7':'#fdecea'))+';font-size:13px;line-height:1.6';
    let rt=el('b','授權狀態：'+rights+(rights=='可用'?'（依標示授權使用）':(rights=='待確認'?'（公開前先確認）':'（不能直接公開）')));rbox.append(rt);
    if(cand.rightsNote)rbox.append(el('div',cand.rightsNote));
+   if(im.aiRightsNote)rbox.append(el('div',im.aiRightsNote));
    else if(im.license)rbox.append(el('div','授權：'+im.license+'，教育非營利公開上網仍須照授權條件署名'));
-   if(cand.alt)rbox.append(el('div',cand.alt));
+   let altInfo=cand.altInfo||ALT_SOURCES[page+'-'+idx];
+   if(rights!='可用'){
+    let abox=el('div');abox.style.cssText='margin-top:8px;padding-top:8px;border-top:1px solid #d8c9c9';
+    if(altInfo){
+     abox.append(el('b','替代圖：'+altInfo.title));
+     abox.append(el('div','來源：'+altInfo.source+'，作者：'+altInfo.author+'（'+altInfo.year+'）'));
+     abox.append(el('div','授權：'+altInfo.license));
+     if(altInfo.note)abox.append(el('div','注意：'+altInfo.note));
+     abox.append(el('div','圖片來源：'+altInfo.apa));
+     let arow=el('div');arow.className='rowbtns';arow.style.marginTop='6px';
+     let swapBtn=el('button','換成替代圖',()=>swapToAlt(im,altInfo,swapBtn));
+     let alink=document.createElement('a');alink.href=altInfo.url;alink.target='_blank';alink.rel='noopener';alink.textContent='開啟替代圖頁面（可下載）';
+     arow.append(swapBtn,alink);abox.append(arow);
+     if(im.altError)abox.append(el('div',im.altError));
+    }else{
+     abox.append(el('b','替代圖：尚未找到已核對的CC／CC0圖'));
+     abox.append(el('div','先到Wikimedia Commons用搜尋關鍵字找CC或公有領域圖，核對檔案頁授權後再換，不要直接用原圖公開'));
+     let alink=document.createElement('a');alink.href='https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(kw);alink.target='_blank';alink.rel='noopener';alink.textContent='到Wikimedia Commons找替代圖';
+     abox.append(alink);
+    }
+    rbox.append(abox);
+   }
    if(cand.terms){let a=document.createElement('a');a.href=cand.terms;a.target='_blank';a.rel='noopener';a.textContent='官方條款／來源頁';rbox.append(a)}
    box.append(rbox);
    [['srcName','來源','例：National Maritime Museum'],['author','作者','作者或機構'],['url','網址','貼上來源網址'],['license','授權','例：公有領域／CC BY']].forEach(([key,label,ph])=>{
@@ -570,6 +679,19 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
   let row2=el('div');row2.className='rowbtns';
   row2.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>sl.bgData='');render()}));
   p.append(row2);
+  p.append(el('h3','免費 AI 後端'));
+  let ad=el('p','綁 Cloudflare Workers AI 免費額度，排版美編與授權替代判斷先問後端，沒設定或失敗自動用本機整理，沒有金鑰要填');ad.className='desc';p.append(ad);
+  let arow=el('div');arow.className='rowbtns';
+  let ainp=el('input');ainp.type='text';ainp.placeholder='https://slide-organizer-ai.你的子網域.workers.dev';ainp.value=aiBackend;ainp.style.flex='1';
+  let asave=el('button','儲存後端網址',async()=>{
+   aiBackend=ainp.value.trim().replace(/\/$/,'');
+   if(aiBackend)localStorage.setItem('slideAiBackend',aiBackend);else localStorage.removeItem('slideAiBackend');
+   if(!aiBackend){$('#status').textContent='已清除AI後端，之後用本機AI整理';return}
+   $('#status').textContent='正在測試AI後端…';
+   try{let r=await fetch(aiBackend+'/health');let d=await r.json();
+    $('#status').textContent=(r.ok&&d.ok)?'AI後端通了，按AI整理會先問後端':'AI後端有回應但狀態異常，先用本機整理'}
+   catch(e){$('#status').textContent='AI後端連不上，先用本機AI整理，檢查網址或部署狀態'}});
+  arow.append(ainp,asave);p.append(arow);
   let row3=el('div');row3.className='rowbtns';row3.append(logoBtn());
   let ld=el('p',logoRemoved?'已去除所有頁面背景LOGO，可按還原LOGO回復原樣':'LOGO照第二版原樣不亂加亂改，需要時一鍵去除所有頁面，可還原');ld.className='desc';
   p.append(row3,ld);
@@ -598,7 +720,7 @@ async function exportPptx(){
    if(e.type=='image'){sl.addImage({data:e.data,x,y,w,h});
    let st=sourceText(e);
    if(st){let sy=y+h;let srcBox={x:e.x,y:(sy/7.5*100),w:e.w,h:4};
-    if(sy>6.9)sy=Math.max(0,y-.45);
+    if(sy>6.3)sy=Math.max(0,y-.45); // 圖源避開底部字幕行（90% 以下）
     sl.addText(fontRuns(st,{}),{x,y:sy,w:Math.max(w,4),h:.42,fontSize:11,color:'333333',lineSpacingMultiple:1.3})}}
    else sl.addText(fontRuns(e.text,{}),{x,y,w,h,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),align:e.align||'left',bullet:!!e.bullet,valign:'top',margin:0,lineSpacingMultiple:e.lineSpacing||1.35})}
   if(s.notes)sl.addNotes(s.notes)}
