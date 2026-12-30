@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>簡報整理｜原始檔內容照範例版面</title><style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#1c2b29;background:#edf2f1;font-size:15px;line-height:1.5}
+body{font-family:Calibri,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#1c2b29;background:#edf2f1;font-size:15px;line-height:1.5}
 button,select,input{font:inherit;color:#1c2b29}
 button{cursor:pointer;background:#fff;border:1px solid #b9c8c4;border-radius:3px;padding:7px 14px}
 button:hover{border-color:#0b6b5e;color:#0b4f4a}
@@ -71,7 +71,7 @@ footer #status{color:#0b4f4a;font-weight:700}
 @media(max-width:900px){main{display:block}.brand{flex-wrap:wrap}.brand .decks{margin-left:0;text-align:left}#thumbs{display:flex;gap:8px;overflow-x:auto}.thumb{flex:0 0 110px;margin:0}aside{border-left:0;border-top:1px solid #cfdad7}#guide{width:100%}}
 </style></head><body>
 <header>
-<div class="brand"><h1>簡報整理</h1><p>上傳原始檔與範例改版，按AI整理自動排版，最後確認圖源下載第三版</p>
+<div class="brand"><h1>簡報整理</h1><p>上傳原始檔與範例改版，按AI整理自動排版，最後確認圖源下載第三版，中文微軟正黑體、英文Calibri</p>
 <div class="decks" id="decks">第一版原始檔：<b>未上傳</b>　第二版範例改版：<b>未上傳</b></div></div>
 <div class="tabs" id="tabs"><button>檔案</button><button>常用</button><button>排版</button><button>圖源確認</button><button>檢查</button><button>匯出</button></div>
 <div class="bar" id="bar"><button class="primary">上傳第一版原始檔</button><button class="primary">上傳第二版範例改版</button><span class="hint">上傳兩份後按AI整理</span></div>
@@ -83,7 +83,7 @@ footer #status{color:#0b4f4a;font-weight:700}
 <div id="guide"><h2>開始整理簡報</h2><p class="sub">三步完成，內容不刪改，版面照範例</p>
 <div class="step"><span class="no">1</span><div><h3>上傳第一版原始檔</h3><p>文字、圖片與備註全部保留</p><button class="primary" onclick="pick('.pptx','first')">上傳第一版原始檔</button></div></div>
 <div class="step"><span class="no">2</span><div><h3>上傳第二版範例改版</h3><p>版面照範例，背景從第二版裡面挑，目錄頁用目錄背景</p><button class="primary" onclick="pick('.pptx','second')">上傳第二版範例改版</button></div></div>
-<div class="step"><span class="no">3</span><div><h3>按AI整理，確認圖源，下載第三版</h3><p>自動排版、挑背景、縮小圖片並避開老師區，老師區也可自己拖曳調整</p><button class="primary" onclick="aiOrganize()">AI整理</button></div></div>
+<div class="step"><span class="no">3</span><div><h3>按AI整理，確認圖源，下載第三版</h3><p>自動排版、挑背景、縮小圖片並避開老師區，老師區也可自己拖曳調整，LOGO可一鍵去除也可還原</p><button class="primary" onclick="aiOrganize()">AI整理</button> <button onclick="toggleLogo()" id="guideLogoBtn">一鍵去除LOGO</button></div></div>
 </div>
 <div id="els"></div><div id="teacher"><span class="tlabel">老師區</span><span class="thandle"></span></div></div></section>
 <aside><div class="colhead"><h2>屬性</h2><p>老師區、背景與選取內容都在這裡調整</p></div><div id="panel"></div></aside>
@@ -94,9 +94,76 @@ footer #status{color:#0b4f4a;font-weight:700}
 <script src="lib/pptxgen.bundle.js"></script>
 <script>
 const $=s=>document.querySelector(s),EMU=914400;
-let decks={first:null,second:null},deckNames={first:'',second:''},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={x:68,y:68,w:32,h:32},font='Microsoft JhengHei',pickTarget='',pickedBg='',organized=false;
+let decks={first:null,second:null},deckNames={first:'',second:''},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={x:68,y:68,w:32,h:32},fontZh='Microsoft JhengHei',fontEn='Calibri',logoRemoved=false,pickTarget='',pickedBg='',organized=false;
 const tabs=['檔案','常用','排版','圖源確認','檢查','匯出'];
 function el(tag,txt,fn){let e=document.createElement(tag);e.textContent=txt||'';if(fn)e.onclick=fn;return e}
+
+const logoCache=new Map();
+function fontStack(){return '"'+fontEn+'","'+fontZh+'","PingFang TC","Noto Sans TC",sans-serif'}
+function isCjk(ch){return /[㐀-鿿豈-﫿　-〿＀-￯]/.test(ch)}
+function fontRuns(text,base){ // Chinese in JhengHei, English/numbers in Calibri/Arial
+ let runs=[],cur='',curCjk=null;
+ for(let ch of String(text)){let c=isCjk(ch);
+  if(curCjk===null||c===curCjk||/\s/.test(ch)){cur+=ch;if(!/\s/.test(ch))curCjk=c}
+  else{runs.push({text:cur,options:{...base,fontFace:curCjk?fontZh:fontEn}});cur=ch;curCjk=c}}
+ if(cur)runs.push({text:cur,options:{...base,fontFace:curCjk?fontZh:fontEn}});
+ return runs.length?runs:[{text:'',options:{...base,fontFace:fontEn}}]}
+// ---- one-click LOGO removal: paint over the LOGO baked into each background, restore anytime ----
+async function removeLogoData(data){
+ if(!data)return data;
+ if(logoCache.has(data))return logoCache.get(data);
+ let out=data;
+ try{
+  let img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=data});
+  let W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;
+  let ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  let px=ctx.getImageData(0,0,W,H),d=px.data;
+  // find the orange book of the A.E.S.F. LOGO in the left part of the background
+  let minY=1e9,maxY=-1,count=0;
+  for(let y=0;y<H;y+=2)for(let x=0;x<W*0.4;x+=2){let i=(y*W+x)*4;
+   if(d[i]>180&&d[i+1]>70&&d[i+1]<180&&d[i+2]<100){count++;if(y<minY)minY=y;if(y>maxY)maxY=y}}
+  if(count>40){ // a LOGO is present; no orange (e.g. catalog background) = leave untouched
+   let cy=(minY+maxY)/2/H;
+   let pi=(Math.floor(H*0.10)*W+Math.floor(W*0.18))*4;
+   let probe=(d[pi]+d[pi+1]+d[pi+2])/3;
+   let x0,x1,y0,y1;
+   if(cy>0.25){x0=W*0.135;x1=W*0.285;y0=H*0.29;y1=H*0.575}        // cover: LOGO mid-left
+   else if(probe>220){x0=0;x1=W*0.118;y0=0;y1=H*0.265}            // content: LOGO icon only, top-left
+   else{x0=0;x1=W*0.29;y0=0;y1=H*0.265}                           // cover: LOGO + 智慧大未來 text
+   x0=Math.floor(x0);x1=Math.floor(x1);y0=Math.floor(y0);y1=Math.floor(y1);
+   let src=new Uint8ClampedArray(d);
+   let at=(x,y)=>{x=Math.min(W-1,Math.max(0,x));y=Math.min(H-1,Math.max(0,y));let i=(y*W+x)*4;return[src[i],src[i+1],src[i+2]]};
+   for(let y=y0;y<y1;y++){let v=(y-y0)/Math.max(1,y1-y0-1);
+    let L=at(x0-2,y),R=at(x1+2,y);
+    for(let x=x0;x<x1;x++){let u=(x-x0)/Math.max(1,x1-x0-1);
+     let T=at(x,y0-2),B=at(x,y1+2),i=(y*W+x)*4;
+     for(let k=0;k<3;k++){
+      let corner=(1-u)*(1-v)*at(x0-2,y0-2)[k]+u*(1-v)*at(x1+2,y0-2)[k]+(1-u)*v*at(x0-2,y1+2)[k]+u*v*at(x1+2,y1+2)[k];
+      d[i+k]=Math.min(255,Math.max(0,(1-u)*L[k]+u*R[k]+(1-v)*T[k]+v*B[k]-corner))}}}
+   // soften seams with two light blur passes over the patched region
+   for(let pass=0;pass<2;pass++){let s2=new Uint8ClampedArray(d);
+    for(let y=Math.max(1,y0);y<Math.min(H-1,y1);y++)for(let x=Math.max(1,x0);x<Math.min(W-1,x1);x++){
+     let i=(y*W+x)*4;
+     for(let k=0;k<3;k++)d[i+k]=(s2[i+k]*2+s2[i-4+k]+s2[i+4+k]+s2[i-W*4+k]+s2[i+W*4+k])/6}}
+   ctx.putImageData(px,0,0);
+   out=c.toDataURL('image/jpeg',0.9);
+  }
+ }catch(e){out=data}
+ logoCache.set(data,out);return out}
+async function applyLogoState(){
+ let jobs=[];
+ slides.forEach(sl=>{if(!sl.bgOrig&&sl.bgData)sl.bgOrig=sl.bgData;
+  if(sl.bgOrig)jobs.push(removeLogoData(sl.bgOrig).then(v=>{sl.bgData=logoRemoved?v:sl.bgOrig}))});
+ if(bgData&&!applyLogoState._bgOrig)applyLogoState._bgOrig=bgData;
+ if(applyLogoState._bgOrig)jobs.push(removeLogoData(applyLogoState._bgOrig).then(v=>{bgData=logoRemoved?v:applyLogoState._bgOrig;pickedBg=bgData}));
+ await Promise.all(jobs)}
+async function toggleLogo(){
+ logoRemoved=!logoRemoved;
+ $('#status').textContent=logoRemoved?'正在去除所有頁面LOGO…':'正在還原LOGO…';
+ await applyLogoState();
+ $('#status').textContent=logoRemoved?'已去除所有頁面LOGO，其他內容不動，按還原LOGO可回復':'已還原LOGO，背景照第二版原樣';
+ render()}
+function logoBtn(){let b=el('button',logoRemoved?'還原LOGO':'一鍵去除LOGO',toggleLogo);return b}
 function renderTabs(){$('#tabs').innerHTML='';tabs.forEach(t=>{let b=el('button',t,()=>{tab=t;render()});b.className=t==tab?'on':'';$('#tabs').append(b)})}
 function pick(accept,target){let f=$('#file');f.accept=accept;pickTarget=target;f.value='';f.click()}
 $('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;
@@ -207,7 +274,10 @@ function applyExampleBackgrounds(){
  let content=byRole('content').find(b=>b.kind=='母片背景')||byRole('content')[0]||cover;
  bgData=content.data;pickedBg=content.data;
  slides.forEach((sl,i)=>{let k=slideKind(sl,i);sl.kind=k;
-  sl.bgData=k=='cover'?cover.data:(k=='catalog'?catalog.data:content.data);sl.bgRole=(k=='cover'||k=='catalog')?k:'content'});
+  sl.bgOrig=k=='cover'?cover.data:(k=='catalog'?catalog.data:content.data);
+  sl.bgData=(logoRemoved&&logoCache.has(sl.bgOrig))?logoCache.get(sl.bgOrig):sl.bgOrig;
+  sl.bgRole=(k=='cover'||k=='catalog')?k:'content'});
+ if(logoRemoved)applyLogoState().then(()=>render());
 }
 function currentBg(){let s=slides[cur];return (s&&s.bgData)||bgData}
 function hitsTeacher(o){return o.x<teacher.x+teacher.w&&o.x+o.w>teacher.x&&o.y<teacher.y+teacher.h&&o.y+o.h>teacher.y}
@@ -251,18 +321,18 @@ const KNOWN_SOURCES={
  '6-2':{name:'國立臺灣歷史博物館',author:'Johan Nieuhof, Kaneel-Boom, p.133, 1693重刊本',url:'https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174',license:'PDM公眾領域',keyword:'Johan Nieuhof Kaneel-Boom 1693 國立臺灣歷史博物館',status:'checked',apa:"Nieuhof, J. (1693). Kaneel-Boom [Engraving]. National Museum of Taiwan History. https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174"},
  '6-3':{name:'國立臺灣歷史博物館',author:'Johan Nieuhof, Peper-Boom, p.138, 1693重刊本',url:'https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174',license:'PDM公眾領域',keyword:'Johan Nieuhof Peper-Boom 1693 國立臺灣歷史博物館',status:'checked',apa:"Nieuhof, J. (1693). Peper-Boom [Engraving]. National Museum of Taiwan History. https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174"},
  '6-4':{name:'國立臺灣歷史博物館',author:'Johan Nieuhof, Noot-Muskaat-Boom, p.136, 1693重刊本',url:'https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174',license:'PDM公眾領域',keyword:'Johan Nieuhof Noot-Muskaat-Boom 1693 國立臺灣歷史博物館',status:'checked',apa:"Nieuhof, J. (1693). Noot-Muskaat-Boom [Engraving]. National Museum of Taiwan History. https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174"},
- '8-1':{name:'待確認（仿古西班牙帆船照片）',author:'船名與攝影者待確認',url:'',license:'待確認，現代照片推定仍受著作權保護',keyword:'Spanish galleon replica ship photo 仿古西班牙帆船',status:'pending'},
- '9-1':{name:'待確認（Magellan教學地圖）',author:'作者與出版來源待確認',url:'',license:'待確認，現代地圖推定仍受著作權保護',keyword:"Magellan's Circumnavigation of the World map",status:'pending'},
+ '8-1':{name:'青林國際出版（udn部落格）',author:'安達魯西亞號，攝影者未標示',url:'https://classic-blog.udn.com/mobile/012book/4430036',license:'待確認，頁面註明節錄自上海世博折頁，未標授權',keyword:'安達魯西亞號 17世紀古船訪台 青林國際出版',status:'pending',apa:"青林國際出版. (2010). 17世紀古船訪台，《少年西拉雅》重現大航海時代風華 [Photograph]. udn部落格. https://classic-blog.udn.com/mobile/012book/4430036"},
+ '9-1':{name:'Mappery',author:'Magellan circumnavigation map',url:'http://www.mappery.com/maps/Magellans-Circumnavigation-of-World-1519-1522-Map.jpg',license:'待確認，Mappery未標授權',keyword:"Mappery Magellan's circumnavigation of world 1519 1522 map",status:'pending',apa:"Mappery. (n.d.). Magellan's circumnavigation of world, 1519–1522 [Map]. mappery.com"},
  '10-1':{name:'Archivo General de Indias（MP-Filipinas, 192）',author:'Álava艦隊Cádiz-Callao-Manila航線圖, 1795-1796',url:'https://www.redalyc.org/journal/7370/737078873009/737078873009.pdf',license:'手稿公有領域，PARES直接條目未找到',keyword:'Archivo General de Indias MP-Filipinas 192 Álava Cádiz Callao Manila',status:'checked',apa:"Archivo General de Indias. (1795–1796). Álava fleet route Cádiz–Callao–Manila [Map, MP-Filipinas, 192]."},
  '11-1':{name:'Biblioteca Nacional de España（MSS/13228, h.389）',author:'東南亞與菲律賓地圖, Madrid, 1870',url:'https://datos.bne.es/edicion/biam0000009688.html',license:'1870年手繪地圖公有領域，數位影像依該館條款',keyword:'Biblioteca Nacional de España MSS/13228 Filipinas mapa 1870',status:'checked',apa:"Biblioteca Nacional de España. (1870). Southeast Asia and the Philippines [Map, MSS/13228, h.389]. https://datos.bne.es/edicion/biam0000009688.html"},
  '12-1':{name:'Lilly Library, Indiana University（Boxer Codex）',author:'淡水Tamchuy, 約1590',url:'https://commons.wikimedia.org/wiki/File:%E6%B7%A1%E6%B0%B4_Tamchuy_-_Couple_from_Tamsui,_Taiwan_-_Boxer_Codex_(1590).jpg',license:'公有領域',keyword:'Boxer Codex Tamchuy Tamsui 1590 Lilly Library',status:'checked',apa:"Lilly Library, Indiana University. (ca. 1590). Tamchuy, couple from Tamsui, Taiwan [Illustration]. Boxer Codex. https://commons.wikimedia.org/wiki/File:%E6%B7%A1%E6%B0%B4_Tamchuy_-_Couple_from_Tamsui,_Taiwan_-_Boxer_Codex_(1590).jpg"},
  '12-2':{name:'Lilly Library, Indiana University（Boxer Codex）',author:'雞籠Cheylam, 約1590',url:'',license:'公有領域',keyword:'Boxer Codex Cheylam Keelung 1590 Lilly Library',status:'checked',apa:"Lilly Library, Indiana University. (ca. 1590). Cheylam, couple from Keelung, Taiwan [Illustration]. Boxer Codex."},
  '13-1':{name:'Archivo General de Indias（MP-FILIPINAS,6）, 經PARES取得',author:'Hernando de los Ríos Coronel, 1597',url:'http://pares.mcu.es/ParesBusquedas20/catalogo/description/18775',license:'公有領域文件影像，須註明西班牙文化部及來源',keyword:'Hernando de los Ríos Coronel 1597 MP-FILIPINAS 6 PARES',status:'checked',apa:"Ríos Coronel, H. de los. (1597). Map of Taiwan's coastline [Map, MP-FILIPINAS,6]. Archivo General de Indias. http://pares.mcu.es/ParesBusquedas20/catalogo/description/18775"},
- '14-1':{name:'待確認（Archivo General de Indias, MP Filipinas,216）',author:'Descripción del puerto de los españoles en Ysla Hermosa，年份1626與文獻1630不一致待確認',url:'',license:'待確認',keyword:'Descripción del puerto de los españoles en Ysla Hermosa MP Filipinas 216',status:'pending'},
- '16-1':{name:'待確認（VOC徽章）',author:'原始出處與繪製者待確認',url:'',license:'待確認',keyword:'VOC emblem Vereenigde Oost-Indische Compagnie logo wreath',status:'pending'},
+ '14-1':{name:'Archivo General de Indias（MP-Filipinas,216）',author:'Pedro de Vera, 1626（另有1630異說）',url:'',license:'手稿公有領域',keyword:'Pedro de Vera Descripción del puerto de los españoles en Ysla Hermosa 1626',status:'checked',apa:"Vera, P. de. (1626). Descripción del puerto de los españoles en Ysla Hermosa [Map, MP-Filipinas,216]. Archivo General de Indias."},
+ '16-1':{name:'每日頭條（X調查處）',author:'VOC徽章，原始繪製者未標示',url:'https://kknews.cc/zh-cn/world/q4amv8r.html',license:'待確認，圖片作者與授權未標示',keyword:'VOC emblem Vereenigde Oost-Indische Compagnie logo wreath',status:'pending',apa:"X調查處. (2019). 荷蘭東印度公司，縱橫200年的商業巨獸 [Image]. 每日頭條. https://kknews.cc/zh-cn/world/q4amv8r.html"},
  '17-1':{name:'待確認（VOC六商會位置示意圖）',author:'繪製來源待確認',url:'',license:'待確認',keyword:'VOC zes kamers map Amsterdam Middelburg Delft Rotterdam Hoorn Enkhuizen',status:'pending'},
- '18-1':{name:'待確認（阿姆斯特丹Oost-Indisch Huis）',author:'拍攝者待確認',url:'',license:'待確認',keyword:'Oost-Indisch Huis Amsterdam canal facade photo',status:'pending'},
- '19-1':{name:'待確認（VOC船Amsterdam號複製品）',author:'拍攝者待確認',url:'',license:'待確認',keyword:'VOC ship Amsterdam replica Het Scheepvaartmuseum photo',status:'pending'},
+ '18-1':{name:'Wikimedia Commons',author:'J Patrick Fischer, 2008',url:'https://commons.wikimedia.org/wiki/File:VOC_house_Amsterdam.JPG',license:'CC BY 3.0，須署名',keyword:'VOC house Amsterdam Wikimedia Commons J Patrick Fischer',status:'checked',apa:"Fischer, J. P. (2008). VOC house Amsterdam [Photograph]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:VOC_house_Amsterdam.JPG"},
+ '19-1':{name:'My Guia de Viajes',author:'Fran Soler, 2011',url:'https://www.myguiadeviajes.com/2011/11/amsterdam-fin-de-mi-holanditis/',license:'待確認，頁面標示版權所有未給開放授權',keyword:'VOC ship Amsterdam replica Het Scheepvaartmuseum photo',status:'pending',apa:"Soler, F. (2011). Amsterdam, fin de mi #Holanditis [Photograph]. My Guia de Viajes. https://www.myguiadeviajes.com/2011/11/amsterdam-fin-de-mi-holanditis/"},
  '20-1':{name:'荷蘭國家圖書館 Atlas Van der Hem',author:'Jan Jansen Visser, 澎湖風櫃尾荷蘭堡壘圖, 約1623',url:'',license:'原作公有領域，直接典藏連結未查得',keyword:'Jan Jansen Visser Penghu Dutch fort 1623 Atlas Van der Hem',status:'checked',apa:"Visser, J. J. (ca. 1623). Dutch fort at Fengguiwei, Penghu [Map]. Atlas Van der Hem, National Library of the Netherlands."},
  '21-1':{name:'待確認（澎湖蛇頭山照片）',author:'拍攝者待確認',url:'',license:'待確認',keyword:'澎湖 蛇頭山 照片 Penghu Snakehead Mountain',status:'pending'},
  '22-1':{name:'荷蘭國家檔案館（Vel.1127）',author:'淡水與附近村社暨雞籠島略圖, 1654',url:'',license:'原作公有領域，此掃描檔直接取得來源未查得',keyword:'淡水與其附近村社暨雞籠島略圖 1654 Vel.1127 荷蘭國家檔案館',status:'checked',apa:"Dutch National Archives. (1654). Tamsui and nearby villages with Keelung Island [Map, Vel.1127]."},
@@ -315,13 +385,13 @@ function layoutSlide(sl,i){
  let els=[];
  if(kind=='cover'){
   // text in the right white area, never over the LOGO / green arrow on the left
-  if(title)els.push({...title,x:38,y:13,w:58,h:26,size:40,bold:true,color:'#0b4f4a',lineSpacing:1.2});
-  els.push(...distribute(rest,38,44,56,20,24,'#1c2b29',false));
+  if(title)els.push({...title,x:38,y:13,w:58,h:26,size:40,bold:true,color:'#111111',align:'center',lineSpacing:1.2});
+  els.push(...distribute(rest,38,44,56,20,24,'#1c2b29',false).map(e=>({...e,align:'center'})));
  }else if(kind=='catalog'){
   let head=lines.find(l=>/field of maritime|目錄|contents/i.test(l.text))||title;
   let list=lines.filter(l=>l!==head);
   if(head)els.push({...head,x:3,y:36,w:31,h:28,size:30,bold:true,color:'#ffffff',lineSpacing:1.25});
-  els.push(...distribute(list,47,13,50,74,21,'#1c2b29',false));
+  els.push(...distribute(list,47,13,50,74,21,'#1c2b29',false).map(e=>({...e,bullet:true})));
  }else if(kind=='image'){
   let hasText=lines.length>0;
   let areaW=hasText?52:60;
@@ -343,7 +413,7 @@ function layoutSlide(sl,i){
  if(pageno)els.push({...pageno,x:3,y:93,w:8,h:5,size:12,color:'#5a716c',bold:false});
  sl.elements=els;
 }
-function aiOrganize(){
+async function aiOrganize(){
  if(!decks.first){alert('先上傳第一版原始檔');return}
  if(!decks.second){alert('先上傳第二版範例改版');return}
  applyExampleBackgrounds();
@@ -353,6 +423,7 @@ function aiOrganize(){
    if(im.confirmed===undefined)im.confirmed=false;
    applyCandidate(im,findCandidate(i+1,n,sl),false)});
  });
+ if(logoRemoved)await applyLogoState();
  organized=true;tab='圖源確認';
  $('#status').textContent='AI整理完成，圖源候選已先填好，請確認或改錯的';
  render();
@@ -363,13 +434,16 @@ function hint(t){let s=el('span',t);s.className='hint';return s}
 function primaryBtn(t,fn){let b=el('button',t,fn);b.className='primary';return b}
 function render(){renderTabs();let bar=$('#bar');bar.innerHTML='';
  $('#decks').innerHTML='第一版原始檔：<b>'+(deckNames.first||'未上傳')+'</b>　第二版範例改版：<b>'+(deckNames.second||'未上傳')+'</b>';
- if(tab=='檔案'){bar.append(primaryBtn('上傳第一版原始檔',()=>pick('.pptx','first')),primaryBtn('上傳第二版範例改版',()=>pick('.pptx','second')),primaryBtn('AI整理',aiOrganize),hint('內容保留原始檔，版面與背景照第二版範例'))}
- if(tab=='常用'){let s=el('select');['Microsoft JhengHei','PMingLiU','DFKai-SB','Arial'].forEach(f=>{let o=el('option',f=='Microsoft JhengHei'?'微軟正黑體':f);o.value=f;s.append(o)});s.value=font;s.onchange=()=>font=s.value;bar.append(s,hint('字體預設微軟正黑體，匯出寫入PPTX'))}
- if(tab=='排版'){bar.append(primaryBtn('AI整理',aiOrganize),el('button','挑背景',()=>{tab='背景';render()}),hint('AI自動排版、挑背景、縮小圖片，背景也可自己換'))}
- if(tab=='背景'){bar.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>sl.bgData='');render()}),hint('右側列出第二版擷取到的背景，自己挑一張套用'))}
+ if(tab=='檔案'){bar.append(primaryBtn('上傳第一版原始檔',()=>pick('.pptx','first')),primaryBtn('上傳第二版範例改版',()=>pick('.pptx','second')),primaryBtn('AI整理',aiOrganize),logoBtn(),hint('內容保留原始檔，版面與背景照第二版範例，LOGO不亂加亂改'))}
+ if(tab=='常用'){let s=el('select');['Microsoft JhengHei','PMingLiU','DFKai-SB'].forEach(f=>{let o=el('option',f=='Microsoft JhengHei'?'中文：微軟正黑體':(f=='PMingLiU'?'中文：新細明體':'中文：標楷體'));o.value=f;s.append(o)});s.value=fontZh;s.onchange=()=>{fontZh=s.value;renderStage()};
+  let s2=el('select');['Calibri','Arial'].forEach(f=>{let o=el('option','英文：'+f);o.value=f;s2.append(o)});s2.value=fontEn;s2.onchange=()=>{fontEn=s2.value;renderStage()};
+  bar.append(s,s2,hint('中文微軟正黑體、英文不用微軟正黑體，匯出分別寫入PPTX'))}
+ if(tab=='排版'){bar.append(primaryBtn('AI整理',aiOrganize),el('button','挑背景',()=>{tab='背景';render()}),logoBtn(),hint('稍微排版不擠不壓圖不切字，圖片可適當縮小移位'))}
+ if(tab=='背景'){bar.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>{sl.bgData='';sl.bgOrig=''});render()}),logoBtn(),hint('右側列出第二版擷取到的背景，自己挑一張套用'))}
  if(tab=='圖源確認'){bar.append(hint('逐張填來源並勾選確認，全部確認後下載第三版'),primaryBtn('下載第三版',exportPptx))}
  if(tab=='檢查'){let imgs=slides.flatMap(s=>s.elements).filter(e=>e.type=='image');bar.append(el('span',slides.length+'頁，圖'+imgs.length+'，缺圖源'+imgs.filter(i=>!i.source).length+'，侵入老師區'+slides.flatMap(s=>s.elements).filter(hitsTeacher).length))}
  if(tab=='匯出'){bar.append(primaryBtn('下載第三版',exportPptx),hint('第三版為可編輯PPTX，老師區保持空白'))}
+ let gb=$('#guideLogoBtn');if(gb)gb.textContent=logoRemoved?'還原LOGO':'一鍵去除LOGO';
  renderThumbs();renderStage();renderPanel();
  $('#count').textContent=slides.length?(cur+1)+' / '+slides.length:''}
 function renderThumbs(){let t=$('#thumbs');t.innerHTML='';
@@ -393,7 +467,7 @@ function renderStage(){let cb=currentBg();$('#bg').src=cb||'';$('#bg').style.dis
  s.elements.forEach(e=>{let d=document.createElement('div');d.className='el'+(e===sel?' sel':'')+(hitsTeacher(e)?' bad':'');
   Object.assign(d.style,{left:e.x+'%',top:e.y+'%',width:e.w+'%',height:e.h+'%',zIndex:e.type=='image'?2:3});
   if(e.type=='image'){let im=document.createElement('img');im.src=e.data;d.append(im)}
-  else{d.textContent=e.text;d.style.fontSize=(e.size*0.104)+'cqw';d.style.lineHeight=e.lineSpacing||1.35;d.style.color=e.color;d.style.fontWeight=e.bold?'700':'400';d.style.fontFamily='"'+font+'",sans-serif'}
+  else{d.textContent=e.text;d.style.fontSize=(e.size*0.104)+'cqw';d.style.lineHeight=e.lineSpacing||1.35;d.style.color=e.color;d.style.fontWeight=e.bold?'700':'400';d.style.fontFamily=fontStack();d.style.textAlign=e.align||'left';if(e.bullet)d.textContent='• '+e.text}
   d.onpointerdown=ev=>{sel=e;let sx=ev.clientX,sy=ev.clientY,ox=e.x,oy=e.y,r=$('#stage').getBoundingClientRect();
    let mv=m=>{e.x=ox+(m.clientX-sx)/r.width*100;e.y=oy+(m.clientY-sy)/r.height*100;avoidTeacher(e);renderStage();renderPanel()};
    let up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);render()};
@@ -401,7 +475,8 @@ function renderStage(){let cb=currentBg();$('#bg').src=cb||'';$('#bg').style.dis
  s.elements.filter(e=>e.type=='image').forEach(e=>{let st=sourceText(e);if(!st)return;
   let p=el('div',st);p.className='srcbox';
   let sy=e.y+e.h+1;if(sy>90)sy=Math.max(2,e.y-7);
-  Object.assign(p.style,{left:e.x+'%',top:sy+'%',width:Math.max(e.w,30)+'%',fontSize:(11*0.104)+'cqw'});
+  let sw=Math.max(e.w,30);if(e.x<teacher.x)sw=Math.min(sw,teacher.x-e.x);
+  Object.assign(p.style,{left:e.x+'%',top:sy+'%',width:sw+'%',fontSize:(11*0.104)+'cqw',fontFamily:fontStack()});
   box.append(p)})}
 function teacherControls(p){
  p.append(el('h3','老師區'));
@@ -487,6 +562,9 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
   let row2=el('div');row2.className='rowbtns';
   row2.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>sl.bgData='');render()}));
   p.append(row2);
+  let row3=el('div');row3.className='rowbtns';row3.append(logoBtn());
+  let ld=el('p',logoRemoved?'已去除所有頁面背景LOGO，可按還原LOGO回復原樣':'LOGO照第二版原樣不亂加亂改，需要時一鍵去除所有頁面，可還原');ld.className='desc';
+  p.append(row3,ld);
   p.append(el('label','背景淡化'));let f=el('input');f.type='range';f.min=0;f.max=.8;f.step=.05;f.value=bgFade;f.oninput=()=>{bgFade=+f.value;renderStage()};p.append(f);
   return}
  if(!sel){p.append(el('h3','選取內容'));let d=el('p','點選畫布上的文字改字級與顏色，點圖片改大小與填圖源');d.className='desc';p.append(d);return}
@@ -513,8 +591,8 @@ async function exportPptx(){
    let st=sourceText(e);
    if(st){let sy=y+h;let srcBox={x:e.x,y:(sy/7.5*100),w:e.w,h:4};
     if(sy>6.9)sy=Math.max(0,y-.45);
-    sl.addText(st,{x,y:sy,w:Math.max(w,4),h:.42,fontFace:font,fontSize:11,color:'333333',lineSpacingMultiple:1.3})}}
-   else sl.addText(e.text,{x,y,w,h,fontFace:font,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),valign:'top',margin:0,lineSpacingMultiple:e.lineSpacing||1.35})}
+    sl.addText(fontRuns(st,{}),{x,y:sy,w:Math.max(w,4),h:.42,fontSize:11,color:'333333',lineSpacingMultiple:1.3})}}
+   else sl.addText(fontRuns(e.text,{}),{x,y,w,h,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),align:e.align||'left',bullet:!!e.bullet,valign:'top',margin:0,lineSpacingMultiple:e.lineSpacing||1.35})}
   if(s.notes)sl.addNotes(s.notes)}
  await pptx.writeFile({fileName:'第三版.pptx'});$('#status').textContent='已下載第三版PPTX'}
 render();
