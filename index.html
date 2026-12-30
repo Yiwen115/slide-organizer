@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡報整理</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei","PingFang TC",sans-serif;color:#111;background:#e8e8e8}
+header{background:#fff;border-bottom:1px solid #ccc}.tabs{display:flex;gap:2px;padding:6px 10px 0}.tabs button{border:1px solid #ccc;border-bottom:0;background:#f3f3f3;padding:7px 16px;cursor:pointer}.tabs button.on{background:#fff;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid #ddd;min-height:48px}button,select,input{font:inherit}button{cursor:pointer;padding:6px 12px}
+main{display:grid;grid-template-columns:150px 1fr 230px;height:calc(100vh - 104px)}#thumbs{overflow:auto;background:#f7f7f7;border-right:1px solid #ccc;padding:8px}
+.thumb{border:2px solid #bbb;background:#fff;aspect-ratio:16/9;margin-bottom:8px;padding:4px;font-size:11px;overflow:hidden;cursor:pointer}.thumb.on{border-color:#087f6f}
+#stageWrap{overflow:auto;display:grid;place-items:center;padding:18px}#stage{position:relative;width:min(96%,1100px);aspect-ratio:16/9;background:#fff;box-shadow:0 2px 14px #0003;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#teacher{position:absolute;right:0;bottom:0;width:32%;height:32%;border:2px dashed #d33;background:#d330;pointer-events:none;z-index:50}
+.el{position:absolute;cursor:move;white-space:pre-wrap;overflow:hidden;line-height:1.25}.el img{width:100%;height:100%;object-fit:contain;display:block}.el.sel{outline:2px solid #087f6f}.src{font-size:10px;color:#333;background:#ffffffcc}
+aside{background:#fff;border-left:1px solid #ccc;padding:10px;overflow:auto}aside label{display:block;font-size:13px;margin:12px 0 4px}aside input,aside select{width:100%}
+#bgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bgs img{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid #bbb;cursor:pointer}#bgs img.on{border-color:#087f6f}
+footer{height:28px;background:#fff;border-top:1px solid #ccc;padding:4px 10px;font-size:13px;display:flex;justify-content:space-between}
+@media(max-width:800px){main{grid-template-columns:76px 1fr}aside{position:fixed;right:0;top:104px;bottom:28px;width:220px;z-index:99;box-shadow:-2px 0 10px #0002}}
+</style></head><body>
+<header><div class="tabs" id="tabs"></div><div class="bar" id="bar"></div></header>
+<main><div id="thumbs"></div><div id="stageWrap"><div id="stage"><img id="bg" alt=""><div id="fade"></div><div id="els"></div><div id="teacher"></div></div></div>
+<aside id="panel"></aside></main><footer><span id="status">未上傳</span><span id="count"></span></footer>
+<input type="file" id="file" hidden>
+<script src="lib/pptxgen.bundle.js"></script>
+<script>
+const $=s=>document.querySelector(s),EMU=914400;
+let decks={first:null,second:null},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={w:32,h:32},font='Microsoft JhengHei',pickTarget='';
+const tabs=['檔案','常用','排版','圖源','檢查','匯出'];
+function el(tag,txt,fn){let e=document.createElement(tag);e.textContent=txt||'';if(fn)e.onclick=fn;return e}
+function renderTabs(){$('#tabs').innerHTML='';tabs.forEach(t=>{let b=el('button',t,()=>{tab=t;render()});b.className=t==tab?'on':'';$('#tabs').append(b)})}
+function pick(accept,target){let f=$('#file');f.accept=accept;pickTarget=target;f.value='';f.click()}
+$('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;
+ if(pickTarget=='bg'){bgData=await dataUrl(f);render();return}
+ let d=await parsePptx(f);decks[pickTarget]=d;
+ if(pickTarget=='second'||!slides.length){slides=structuredClone(d.slides);cur=0;autoLayout()}
+ if(!bgData&&d.backgrounds[0])bgData=d.backgrounds[0].data;
+ $('#status').textContent=f.name;render()};
+function dataUrl(f){return new Promise(r=>{let x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)})}
+function xml(s){return new DOMParser().parseFromString(s,'application/xml')}
+function zipText(zip,p){return new TextDecoder().decode(zip[p])}
+async function unzip(file){let buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);let eocd=-1;
+ for(let i=buf.length-22;i>=0;i--){if(dv.getUint32(i,true)==0x06054b50){eocd=i;break}}
+ let count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),out={};
+ for(let n=0;n<count;n++){let method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nlen=dv.getUint16(off+28,true),elen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+  let name=new TextDecoder().decode(buf.subarray(off+46,off+46+nlen));
+  let lnlen=dv.getUint16(lho+26,true),lelen=dv.getUint16(lho+28,true),start=lho+30+lnlen+lelen,data=buf.subarray(start,start+csize);
+  if(method==8){let ds=new DecompressionStream('deflate-raw');data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}
+  out[name]=data;off+=46+nlen+elen+clen}
+ return out}
+function all(n,tag){return [...n.getElementsByTagNameNS('*',tag)]}
+function first(n,tag){return all(n,tag)[0]}
+function relMap(doc){let m={};all(doc,'Relationship').forEach(r=>m[r.getAttribute('Id')]=r.getAttribute('Target'));return m}
+function norm(base,target){if(!target)return'';if(target.startsWith('/'))return target.slice(1);let p=base.split('/').slice(0,-1);target.split('/').forEach(x=>x=='..'?p.pop():x!='.'&&p.push(x));return p.join('/')}
+async function parsePptx(file){
+ let zip=await unzip(file),pres=xml(zipText(zip,'ppt/presentation.xml'));
+ let sz=first(pres,'sldSz'),W=+sz.getAttribute('cx')/EMU,H=+sz.getAttribute('cy')/EMU;
+ let rels=relMap(xml(zipText(zip,'ppt/_rels/presentation.xml.rels')));
+ let ids=all(pres,'sldId').map(n=>rels[n.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')]);
+ let backgrounds=[],out=[];
+ function mediaData(path){let buf=zip[path];if(!buf)return'';let ext=path.split('.').pop().toLowerCase().replace('jpg','jpeg'),bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));return 'data:image/'+ext+';base64,'+btoa(bin)}
+ async function bgFrom(doc,path,rels2){
+   for(let bg of all(doc,'bg')){let blip=first(bg,'blip');if(blip){let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');let d=mediaData(norm(path,rels2[id]));if(d)backgrounds.push({data:d,label:path})}}
+ }
+ for(let target of ids){
+  let path=norm('ppt/presentation.xml',target),doc=xml(zipText(zip,path));
+  let rp=path.replace(/slides\//,'slides/_rels/')+'.rels',rels2=zip[rp]?relMap(xml(zipText(zip,rp))):{};
+  await bgFrom(doc,path,rels2);
+  // layout -> master background
+  let layoutId=Object.keys(rels2).find(k=>(rels2[k]||'').includes('slideLayouts'));
+  if(layoutId){let lp=norm(path,rels2[layoutId]);if(zip[lp]){let ld=xml(zipText(zip,lp));let lrp=lp.replace(/slideLayouts\//,'slideLayouts/_rels/')+'.rels';let lr=zip[lrp]?relMap(xml(zipText(zip,lrp))):{};await bgFrom(ld,lp,lr);
+    let mid=Object.keys(lr).find(k=>(lr[k]||'').includes('slideMasters'));if(mid){let mp=norm(lp,lr[mid]);if(zip[mp]){let md=xml(zipText(zip,mp));let mrp=mp.replace(/slideMasters\//,'slideMasters/_rels/')+'.rels';let mr=zip[mrp]?relMap(xml(zipText(zip,mrp))):{};await bgFrom(md,mp,mr)}}}}
+  let elements=[];
+  for(let pic of all(doc,'pic')){
+   let xfrm=first(pic,'xfrm'),off=first(xfrm,'off'),ext=first(xfrm,'ext'),blip=first(pic,'blip');
+   if(!off||!ext||!blip)continue;let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');
+   let d=mediaData(norm(path,rels2[id]));if(!d)continue;
+   let o={type:'image',data:d,x:+off.getAttribute('x')/EMU/W*100,y:+off.getAttribute('y')/EMU/H*100,w:+ext.getAttribute('cx')/EMU/W*100,h:+ext.getAttribute('cy')/EMU/H*100,source:''};
+   if(o.w>88&&o.h>88){backgrounds.push({data:d,label:'全頁圖'});o.isBg=true}
+   elements.push(o)}
+  for(let sp of [...all(doc,'sp'),...all(doc,'graphicFrame')]){
+   let texts=all(sp,'t').map(t=>t.textContent);if(!texts.join('').trim())continue;
+   let xfrm=first(sp,'xfrm'),off=xfrm&&first(xfrm,'off'),ext=xfrm&&first(xfrm,'ext');
+   let rPr=first(sp,'rPr'),szPt=rPr&&rPr.getAttribute('sz')?+rPr.getAttribute('sz')/100:24;
+   let clr=first(sp,'srgbClr');
+   elements.push({type:'text',text:texts.join('\n'),x:off?+off.getAttribute('x')/EMU/W*100:5,y:off?+off.getAttribute('y')/EMU/H*100:5,w:ext?+ext.getAttribute('cx')/EMU/W*100:60,h:ext?+ext.getAttribute('cy')/EMU/H*100:20,size:Math.min(44,Math.max(12,szPt)),color:clr?'#'+clr.getAttribute('val'):'#111111',bold:!!(rPr&&rPr.getAttribute('b')=='1')})}
+  let notes='';let nid=Object.keys(rels2).find(k=>(rels2[k]||'').includes('notesSlides'));
+  if(nid){let np=norm(path,rels2[nid]);if(zip[np]){let nd=xml(zipText(zip,np));notes=all(nd,'t').map(t=>t.textContent).filter(t=>!/^\d+$/.test(t)).join('\n')}}
+  out.push({elements,notes})}
+ // dedupe backgrounds
+ backgrounds=[...new Map(backgrounds.map(b=>[b.data.slice(0,200)+b.data.length,b])).values()];
+ return {slides:out,backgrounds,W,H}}
+function avoidTeacher(o){let maxX=100-teacher.w,maxY=100-teacher.h;
+ if(o.x+o.w>maxX&&o.y+o.h>maxY){if(o.x<maxX)o.w=Math.max(10,maxX-o.x);else{o.x=Math.max(0,maxX-o.w);if(o.y+o.h>maxY)o.y=Math.max(0,maxY-o.h)}}}
+function autoLayout(){slides.forEach(s=>{s.elements=s.elements.filter(e=>!e.isBg);s.elements.forEach(e=>{
+ if(e.type=='image'){let k=Math.min(1,42/e.w,58/e.h);e.w*=k;e.h*=k}
+ e.x=Math.min(Math.max(0,e.x),96-e.w);e.y=Math.min(Math.max(0,e.y),96-e.h);avoidTeacher(e)})})}
+function render(){renderTabs();let bar=$('#bar');bar.innerHTML='';
+ if(tab=='檔案'){bar.append(el('button','第一版',()=>pick('.pptx','first')),el('button','第二版',()=>pick('.pptx','second')))}
+ if(tab=='常用'){let s=el('select');['Microsoft JhengHei','PMingLiU','DFKai-SB','Arial'].forEach(f=>{let o=el('option',f=='Microsoft JhengHei'?'微軟正黑體':f);o.value=f;s.append(o)});s.value=font;s.onchange=()=>font=s.value;bar.append(s,el('button','復原',()=>{}))}
+ if(tab=='排版'){bar.append(el('button','自動排版',()=>{autoLayout();render()}),el('button','背景',()=>{tab='背景';render()}))}
+ if(tab=='背景'){bar.append(el('button','更換背景',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';render()}))}
+ if(tab=='圖源'){bar.append(el('span','點圖片填圖源'))}
+ if(tab=='檢查'){let imgs=slides.flatMap(s=>s.elements).filter(e=>e.type=='image');bar.append(el('span',slides.length+'頁，圖'+imgs.length+'，缺圖源'+imgs.filter(i=>!i.source).length))}
+ if(tab=='匯出'){bar.append(el('button','下載新版本',exportPptx))}
+ renderThumbs();renderStage();renderPanel();
+ $('#count').textContent=slides.length?(cur+1)+' / '+slides.length:''}
+function renderThumbs(){let t=$('#thumbs');t.innerHTML='';slides.forEach((s,i)=>{let d=el('div',(i+1)+' '+(s.elements.find(e=>e.type=='text')?.text||'').slice(0,30),()=>{cur=i;sel=null;render()});d.className='thumb'+(i==cur?' on':'');t.append(d)})}
+function renderStage(){$('#bg').src=bgData||'';$('#bg').style.display=bgData?'':'none';$('#fade').style.opacity=bgFade;
+ let t=$('#teacher');t.style.width=teacher.w+'%';t.style.height=teacher.h+'%';
+ let box=$('#els');box.innerHTML='';let s=slides[cur];if(!s)return;
+ s.elements.forEach(e=>{let d=document.createElement('div');d.className='el'+(e===sel?' sel':'');
+  Object.assign(d.style,{left:e.x+'%',top:e.y+'%',width:e.w+'%',height:e.h+'%',zIndex:e.type=='image'?2:3});
+  if(e.type=='image'){let im=document.createElement('img');im.src=e.data;d.append(im);if(e.source){let p=el('div','圖源：'+e.source);p.className='src';d.append(p)}}
+  else{d.textContent=e.text;d.style.fontSize=(e.size*0.62)+'px';d.style.color=e.color;d.style.fontWeight=e.bold?'700':'400';d.style.fontFamily='"'+font+'",sans-serif'}
+  d.onpointerdown=ev=>{sel=e;let sx=ev.clientX,sy=ev.clientY,ox=e.x,oy=e.y,r=$('#stage').getBoundingClientRect();
+   let mv=m=>{e.x=ox+(m.clientX-sx)/r.width*100;e.y=oy+(m.clientY-sy)/r.height*100;avoidTeacher(e);renderStage();renderPanel()};
+   let up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);render()};
+   addEventListener('pointermove',mv);addEventListener('pointerup',up)};box.append(d)})}
+function renderPanel(){let p=$('#panel');p.innerHTML='';
+ if(tab=='背景'||tab=='排版'){
+  p.append(el('label','簡報背景'));
+  let grid=el('div');grid.id='bgs';
+  [...(decks.first?.backgrounds||[]),...(decks.second?.backgrounds||[])].forEach(b=>{let im=document.createElement('img');im.src=b.data;im.className=b.data==bgData?'on':'';im.onclick=()=>{bgData=b.data;render()};grid.append(im)});
+  p.append(grid,el('button','更換背景',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';render()}));
+  p.append(el('label','淡化'));let f=el('input');f.type='range';f.min=0;f.max=.8;f.step=.05;f.value=bgFade;f.oninput=()=>{bgFade=+f.value;renderStage()};p.append(f);
+  p.append(el('label','老師區寬'));let w=el('input');w.type='range';w.min=15;w.max=45;w.value=teacher.w;w.oninput=()=>{teacher.w=+w.value;autoLayout();render()};p.append(w);
+  p.append(el('label','老師區高'));let h=el('input');h.type='range';h.min=15;h.max=45;h.value=teacher.h;h.oninput=()=>{teacher.h=+h.value;autoLayout();render()};p.append(h);return}
+ if(!sel){p.append(el('span','點選文字或圖片'));return}
+ if(sel.type=='text'){
+  p.append(el('label','字級'));let s=el('input');s.type='number';s.value=sel.size;s.oninput=()=>{sel.size=+s.value;renderStage()};p.append(s);
+  p.append(el('label','顏色'));let c=el('input');c.type='color';c.value=sel.color;c.oninput=()=>{sel.color=c.value;renderStage()};p.append(c);
+  let b=el('button','粗體',()=>{sel.bold=!sel.bold;renderStage()});p.append(b)}
+ else{
+  p.append(el('label','圖片大小'));let s=el('input');s.type='range';s.min=8;s.max=70;s.value=sel.w;
+  s.oninput=()=>{let k=+s.value/sel.w;sel.w*=k;sel.h*=k;avoidTeacher(sel);renderStage()};p.append(s);
+  p.append(el('label','圖源'));let src=el('input');src.value=sel.source;src.placeholder='來源／作者／網址';src.oninput=()=>{sel.source=src.value;renderStage()};p.append(src)}}
+async function exportPptx(){
+ if(!slides.length)return alert('先上傳第二版');
+ let pptx=new PptxGenJS();pptx.defineLayout({name:'W',width:13.333,height:7.5});pptx.layout='W';
+ for(let s of slides){let sl=pptx.addSlide();
+  if(bgData)sl.background={data:bgData};
+  if(bgFade>0)sl.addShape('rect',{x:0,y:0,w:13.333,h:7.5,fill:{color:'FFFFFF',transparency:100-bgFade*100},line:{type:'none'}});
+  for(let e of s.elements){let x=e.x/100*13.333,y=e.y/100*7.5,w=e.w/100*13.333,h=e.h/100*7.5;
+   if(e.type=='image'){sl.addImage({data:e.data,x,y,w,h});if(e.source)sl.addText('圖源：'+e.source,{x,y:y+h,w,h:.25,fontFace:font,fontSize:9,color:'333333'})}
+   else sl.addText(e.text,{x,y,w,h,fontFace:font,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),valign:'top',margin:0})}
+  if(s.notes)sl.addNotes(s.notes)}
+ await pptx.writeFile({fileName:'新版本.pptx'});$('#status').textContent='已下載新版本'}
+render();
+</script></body></html>
