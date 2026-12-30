@@ -1,37 +1,110 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>簡報整理</title><style>
-*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#111;background:#e8e8e8;font-size:15px;line-height:1.4}button,select,input,label,span,div{color:#111}button{background:#fff;border:1px solid #999;border-radius:4px;font-size:15px}
-header{background:#fff;border-bottom:1px solid #ccc}.tabs{display:flex;gap:2px;padding:6px 10px 0;overflow-x:auto;white-space:nowrap}.tabs button{flex:0 0 auto;border:1px solid #ccc;border-bottom:0;background:#f3f3f3;padding:7px 14px;cursor:pointer;color:#111}.tabs button.on{background:#fff;font-weight:700}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid #ddd;min-height:48px}button,select,input{font:inherit}button{cursor:pointer;padding:6px 12px}
-main{display:grid;grid-template-columns:150px minmax(0,1fr) 250px;min-height:calc(100vh - 132px)}#thumbs{overflow:auto;background:#f7f7f7;border-right:1px solid #ccc;padding:8px}
-.thumb{border:2px solid #bbb;background:#fff;aspect-ratio:16/9;margin-bottom:8px;padding:4px;font-size:11px;overflow:hidden;cursor:pointer}.thumb.on{border-color:#087f6f}
-#stageWrap{overflow:auto;display:grid;place-items:center;padding:18px}#stage{position:relative;width:min(96%,1100px);aspect-ratio:16/9;background:#fff;box-shadow:0 2px 14px #0003;overflow:hidden}
-#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#teacher{position:absolute;border:2px dashed #d33;background:rgba(221,51,51,.08);z-index:50;cursor:move;touch-action:none}#teacher .tlabel{position:absolute;left:4px;top:2px;font-size:12px;color:#b00;background:rgba(255,255,255,.85);padding:1px 5px;pointer-events:none}#teacher .thandle{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:#fff;border:2px solid #d33;border-radius:50%;cursor:nwse-resize;touch-action:none}.el.bad{outline:3px solid #d33}
-.el{position:absolute;cursor:move;white-space:pre-wrap;overflow:hidden;line-height:1.25}.el img{width:100%;height:100%;object-fit:contain;display:block}.el.sel{outline:2px solid #087f6f}.src{font-size:10px;color:#333;background:#ffffffcc}
-aside{background:#fff;border-left:1px solid #ccc;padding:10px;overflow:auto}aside label{display:block;font-size:13px;margin:12px 0 4px}aside input,aside select{width:100%}
-#bgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#bgs img{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid #bbb;cursor:pointer}#bgs img.on{border-color:#087f6f}
-footer{height:28px;background:#fff;border-top:1px solid #ccc;padding:4px 10px;font-size:13px;display:flex;justify-content:space-between}
-@media(max-width:800px){body{font-size:15px}.tabs button{padding:8px 11px}.bar button,.bar select{padding:8px 10px}main{display:block;min-height:0}#thumbs{display:flex;gap:8px;overflow-x:auto;border-right:0;border-bottom:1px solid #ccc;min-height:54px}.thumb{flex:0 0 96px;margin:0}#stageWrap{padding:8px}#stage{width:100%}aside{position:static;width:auto;border-left:0;border-top:1px solid #ccc;box-shadow:none}footer{position:sticky;bottom:0}}
+<title>簡報整理｜原始檔內容照範例版面</title><style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#1c2b29;background:#edf2f1;font-size:15px;line-height:1.5}
+button,select,input{font:inherit;color:#1c2b29}
+button{cursor:pointer;background:#fff;border:1px solid #b9c8c4;border-radius:3px;padding:7px 14px}
+button:hover{border-color:#0b6b5e;color:#0b4f4a}
+button.primary{background:#0b6b5e;border-color:#0b6b5e;color:#fff;font-weight:700}
+button.primary:hover{background:#0b4f4a;color:#fff}
+header{background:#fff;border-bottom:1px solid #cfdad7}
+.brand{display:flex;align-items:baseline;gap:18px;padding:14px 22px 10px;border-bottom:3px solid #0b4f4a}
+.brand h1{margin:0;font-size:24px;letter-spacing:.04em;color:#0b4f4a}
+.brand p{margin:0;color:#4c625e;font-size:14px}
+.brand .decks{margin-left:auto;text-align:right;font-size:13px;color:#4c625e;white-space:nowrap}
+.brand .decks b{color:#0b4f4a}
+.tabs{display:flex;gap:2px;padding:8px 22px 0;overflow-x:auto;white-space:nowrap}
+.tabs button{flex:0 0 auto;border:1px solid #cfdad7;border-bottom:0;background:#eef3f2;padding:8px 20px;color:#33514c;border-radius:3px 3px 0 0}
+.tabs button.on{background:#fff;font-weight:700;color:#0b4f4a;border-top:3px solid #0b6b5e;padding-top:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;border-top:1px solid #dde6e3;min-height:54px;background:#fff}
+.bar .hint{color:#5a716c;font-size:13px;margin-left:4px}
+.bar select{padding:7px 10px;border:1px solid #b9c8c4;border-radius:3px;background:#fff}
+main{display:grid;grid-template-columns:212px minmax(0,1fr) 302px;min-height:calc(100vh - 196px)}
+.colhead{padding:14px 16px 10px;border-bottom:1px solid #dde6e3}
+.colhead h2{margin:0;font-size:16px;color:#0b4f4a}
+.colhead p{margin:3px 0 0;font-size:12.5px;color:#5a716c;line-height:1.45}
+#thumbsCol{background:#f7faf9;border-right:1px solid #cfdad7;display:flex;flex-direction:column;min-height:0}
+#thumbs{overflow:auto;padding:12px}
+.thumb{border:1px solid #c3d2ce;background:#fff;aspect-ratio:16/9;margin-bottom:10px;padding:8px;font-size:11.5px;line-height:1.4;overflow:hidden;cursor:pointer;color:#33514c}
+.thumb b{display:block;color:#0b6b5e;font-size:12px;margin-bottom:2px}
+.thumb.on{border:2px solid #0b6b5e;padding:7px}
+.empty{color:#5a716c;font-size:13px;line-height:1.6}
+#stageWrap{overflow:auto;display:flex;flex-direction:column;padding:0 22px 20px}
+#stageWrap .colhead{padding-left:0;padding-right:0;border-bottom:0;display:flex;align-items:baseline;gap:14px}
+#stageWrap .colhead p{margin:0}
+#stage{position:relative;width:min(100%,1180px);aspect-ratio:16/9;background:#fff;border:1px solid #b9c8c4;overflow:hidden;margin:2px auto 0}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#guide{position:absolute;left:0;top:0;bottom:0;width:66%;padding:6% 7%;background:#fff;z-index:5}
+#guide h2{margin:0 0 6px;font-size:clamp(20px,2.6vw,32px);color:#0b4f4a}
+#guide .sub{margin:0 0 22px;color:#4c625e;font-size:clamp(13px,1.2vw,16px)}
+.step{display:flex;gap:14px;padding:13px 0;border-top:1px solid #dde6e3;align-items:flex-start}
+.step .no{flex:0 0 auto;width:28px;height:28px;border:2px solid #0b6b5e;color:#0b6b5e;border-radius:50%;text-align:center;line-height:25px;font-weight:700}
+.step h3{margin:1px 0 2px;font-size:16px;color:#173b36}
+.step p{margin:0 0 8px;color:#4c625e;font-size:13.5px}
+#teacher{position:absolute;border:2px dashed #c0392b;background:rgba(192,57,43,.07);z-index:50;cursor:move;touch-action:none}
+#teacher .tlabel{position:absolute;left:5px;top:3px;font-size:12px;color:#a93226;background:rgba(255,255,255,.9);padding:1px 6px;pointer-events:none}
+#teacher .thandle{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:#fff;border:2px solid #c0392b;border-radius:50%;cursor:nwse-resize;touch-action:none}
+.el{position:absolute;cursor:move;white-space:pre-wrap;overflow:hidden;line-height:1.25}
+.el img{width:100%;height:100%;object-fit:contain;display:block}
+.el.sel{outline:2px solid #0b6b5e}.el.bad{outline:3px solid #c0392b}
+.src{font-size:10px;color:#333;background:rgba(255,255,255,.85)}
+aside{background:#fff;border-left:1px solid #cfdad7;overflow:auto}
+#panel{padding:4px 16px 18px}
+#panel h3{margin:16px 0 2px;font-size:15px;color:#0b4f4a}
+#panel .desc{margin:0 0 6px;font-size:12.5px;color:#5a716c;line-height:1.45}
+#panel label{display:block;font-size:13px;margin:12px 0 4px;color:#33514c}
+#panel input[type=number],#panel input[type=text],#panel select{width:100%;padding:7px 9px;border:1px solid #b9c8c4;border-radius:3px}
+#panel hr{border:0;border-top:1px solid #dde6e3;margin:18px 0 0}
+#panel .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#bgs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.bgitem{cursor:pointer}
+.bgitem img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #c3d2ce;display:block;background:#f2f5f4}
+.bgitem.on img{border:2px solid #0b6b5e}
+.bgitem span{display:block;font-size:11.5px;color:#4c625e;margin-top:3px;line-height:1.35}
+.bgitem.on span{color:#0b4f4a;font-weight:700}
+#zoom{position:fixed;inset:0;background:rgba(10,30,28,.88);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:28px}
+#zoom img{max-width:92vw;max-height:82vh;background:#fff}
+#zoom .zbar{display:flex;gap:10px;align-items:center;color:#fff;font-size:14px}
+footer{min-height:34px;background:#fff;border-top:1px solid #cfdad7;padding:7px 22px;font-size:13px;display:flex;justify-content:space-between;gap:16px;color:#4c625e}
+footer #status{color:#0b4f4a;font-weight:700}
+@media(max-width:900px){main{display:block}.brand{flex-wrap:wrap}.brand .decks{margin-left:0;text-align:left}#thumbs{display:flex;gap:8px;overflow-x:auto}.thumb{flex:0 0 110px;margin:0}aside{border-left:0;border-top:1px solid #cfdad7}#guide{width:100%}}
 </style></head><body>
-<header><div class="tabs" id="tabs"><button>檔案</button><button>常用</button><button>排版</button><button>圖源</button><button>檢查</button><button>匯出</button></div><div class="bar" id="bar"><button>上傳第一版</button><button>上傳第二版</button></div></header>
-<main><div id="thumbs"></div><div id="stageWrap"><div id="stage"><img id="bg" alt=""><div id="fade"></div><div id="els"></div><div id="teacher"><span class="tlabel">老師區</span><span class="thandle"></span></div></div></div>
-<aside id="panel"><label>老師區寬</label><label>老師區高</label></aside></main><footer><span id="status">未上傳</span><span id="count"></span></footer>
+<header>
+<div class="brand"><h1>簡報整理</h1><p>上傳原始檔與範例改版，按AI整理自動排版，最後確認圖源下載第三版</p>
+<div class="decks" id="decks">第一版原始檔：<b>未上傳</b>　第二版範例改版：<b>未上傳</b></div></div>
+<div class="tabs" id="tabs"><button>檔案</button><button>常用</button><button>排版</button><button>圖源確認</button><button>檢查</button><button>匯出</button></div>
+<div class="bar" id="bar"><button class="primary">上傳第一版原始檔</button><button class="primary">上傳第二版範例改版</button><span class="hint">上傳兩份後按AI整理</span></div>
+</header>
+<main>
+<section id="thumbsCol"><div class="colhead"><h2>投影片</h2><p>原始檔的每一頁，點縮圖切換編輯</p></div><div id="thumbs"><div class="empty">尚未上傳<br>上傳第一版原始檔後，這裡會列出每一頁</div></div></section>
+<section id="stageWrap"><div class="colhead"><h2>畫布</h2><p>拖曳文字與圖片調整位置，紅色虛線是老師區，可拖曳移動、拉角改大小</p></div>
+<div id="stage"><img id="bg" alt=""><div id="fade"></div>
+<div id="guide"><h2>開始整理簡報</h2><p class="sub">三步完成，內容不刪改，版面照範例</p>
+<div class="step"><span class="no">1</span><div><h3>上傳第一版原始檔</h3><p>文字、圖片與備註全部保留</p><button class="primary" onclick="pick('.pptx','first')">上傳第一版原始檔</button></div></div>
+<div class="step"><span class="no">2</span><div><h3>上傳第二版範例改版</h3><p>版面照範例，背景從第二版裡面挑，目錄頁用目錄背景</p><button class="primary" onclick="pick('.pptx','second')">上傳第二版範例改版</button></div></div>
+<div class="step"><span class="no">3</span><div><h3>按AI整理，確認圖源，下載第三版</h3><p>自動排版、挑背景、縮小圖片並避開老師區，老師區也可自己拖曳調整</p><button class="primary" onclick="aiOrganize()">AI整理</button></div></div>
+</div>
+<div id="els"></div><div id="teacher"><span class="tlabel">老師區</span><span class="thandle"></span></div></div></section>
+<aside><div class="colhead"><h2>屬性</h2><p>老師區、背景與選取內容都在這裡調整</p></div><div id="panel"></div></aside>
+</main>
+<footer><span id="status">未上傳</span><span>AI整理後逐張確認圖源，再下載第三版PPTX</span><span id="count"></span></footer>
+<div id="zoom"><img id="zoomImg" alt="放大圖片"><div class="zbar"><span id="zoomCap"></span><button onclick="closeZoom()">關閉</button></div></div>
 <input type="file" id="file" hidden>
 <script src="lib/pptxgen.bundle.js"></script>
 <script>
 const $=s=>document.querySelector(s),EMU=914400;
-let decks={first:null,second:null},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={x:68,y:68,w:32,h:32},font='Microsoft JhengHei',pickTarget='';
-const tabs=['檔案','常用','排版','圖源','檢查','匯出'];
+let decks={first:null,second:null},deckNames={first:'',second:''},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={x:68,y:68,w:32,h:32},font='Microsoft JhengHei',pickTarget='',pickedBg='',organized=false;
+const tabs=['檔案','常用','排版','圖源確認','檢查','匯出'];
 function el(tag,txt,fn){let e=document.createElement(tag);e.textContent=txt||'';if(fn)e.onclick=fn;return e}
 function renderTabs(){$('#tabs').innerHTML='';tabs.forEach(t=>{let b=el('button',t,()=>{tab=t;render()});b.className=t==tab?'on':'';$('#tabs').append(b)})}
 function pick(accept,target){let f=$('#file');f.accept=accept;pickTarget=target;f.value='';f.click()}
 $('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;
- if(pickTarget=='bg'){bgData=await dataUrl(f);render();return}
- let d=await parsePptx(f);decks[pickTarget]=d;
- if(pickTarget=='second'||!slides.length){slides=structuredClone(d.slides);cur=0;autoLayout()}
- if(!bgData&&d.backgrounds[0])bgData=d.backgrounds[0].data;
- $('#status').textContent=f.name;render()};
+ if(pickTarget=='bg'){bgData=await dataUrl(f);pickedBg=bgData;if(slides[cur])slides[cur].bgData=bgData;render();return}
+ let d=await parsePptx(f);decks[pickTarget]=d;deckNames[pickTarget]=f.name;organized=false;
+ if(pickTarget=='first'){slides=structuredClone(d.slides);cur=0;sel=null;autoLayout();applyExampleBackgrounds()}
+ if(pickTarget=='second'){applyExampleBackgrounds()}
+ $('#status').textContent=(pickTarget=='first'?'已上傳第一版原始檔：':'已上傳第二版範例改版：')+f.name;render()};
 function dataUrl(f){return new Promise(r=>{let x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)})}
 function xml(s){return new DOMParser().parseFromString(s,'application/xml')}
 function zipText(zip,p){return new TextDecoder().decode(zip[p])}
@@ -53,26 +126,28 @@ async function parsePptx(file){
  let sz=first(pres,'sldSz'),W=+sz.getAttribute('cx')/EMU,H=+sz.getAttribute('cy')/EMU;
  let rels=relMap(xml(zipText(zip,'ppt/_rels/presentation.xml.rels')));
  let ids=all(pres,'sldId').map(n=>rels[n.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')]);
- let backgrounds=[],out=[];
+ let backgrounds=[],out=[],slideNo=0;
  function mediaData(path){let buf=zip[path];if(!buf)return'';let ext=path.split('.').pop().toLowerCase().replace('jpg','jpeg'),bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));return 'data:image/'+ext+';base64,'+btoa(bin)}
- async function bgFrom(doc,path,rels2){
-   for(let bg of all(doc,'bg')){let blip=first(bg,'blip');if(blip){let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');let d=mediaData(norm(path,rels2[id]));if(d)backgrounds.push({data:d,label:path})}}
+ function isCatalogText(t){return /目錄|contents|agenda|outline|大綱/i.test(t||'')}
+ async function bgFrom(doc,path,rels2,kind,pageBgs){
+   for(let bg of all(doc,'bg')){let blip=first(bg,'blip');if(blip){let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');let d=mediaData(norm(path,rels2[id]));if(d){let e={data:d,kind:kind,page:slideNo};backgrounds.push(e);pageBgs.push(e)}}}
  }
- for(let target of ids){
+ for(let target of ids){slideNo++;
   let path=norm('ppt/presentation.xml',target),doc=xml(zipText(zip,path));
   let rp=path.replace(/slides\//,'slides/_rels/')+'.rels',rels2=zip[rp]?relMap(xml(zipText(zip,rp))):{};
-  await bgFrom(doc,path,rels2);
+  let pageBgs=[];
+  await bgFrom(doc,path,rels2,'頁面背景',pageBgs);
   // layout -> master background
   let layoutId=Object.keys(rels2).find(k=>(rels2[k]||'').includes('slideLayouts'));
-  if(layoutId){let lp=norm(path,rels2[layoutId]);if(zip[lp]){let ld=xml(zipText(zip,lp));let lrp=lp.replace(/slideLayouts\//,'slideLayouts/_rels/')+'.rels';let lr=zip[lrp]?relMap(xml(zipText(zip,lrp))):{};await bgFrom(ld,lp,lr);
-    let mid=Object.keys(lr).find(k=>(lr[k]||'').includes('slideMasters'));if(mid){let mp=norm(lp,lr[mid]);if(zip[mp]){let md=xml(zipText(zip,mp));let mrp=mp.replace(/slideMasters\//,'slideMasters/_rels/')+'.rels';let mr=zip[mrp]?relMap(xml(zipText(zip,mrp))):{};await bgFrom(md,mp,mr)}}}}
+  if(layoutId){let lp=norm(path,rels2[layoutId]);if(zip[lp]){let ld=xml(zipText(zip,lp));let lrp=lp.replace(/slideLayouts\//,'slideLayouts/_rels/')+'.rels';let lr=zip[lrp]?relMap(xml(zipText(zip,lrp))):{};await bgFrom(ld,lp,lr,'版面背景',pageBgs);
+    let mid=Object.keys(lr).find(k=>(lr[k]||'').includes('slideMasters'));if(mid){let mp=norm(lp,lr[mid]);if(zip[mp]){let md=xml(zipText(zip,mp));let mrp=mp.replace(/slideMasters\//,'slideMasters/_rels/')+'.rels';let mr=zip[mrp]?relMap(xml(zipText(zip,mrp))):{};await bgFrom(md,mp,mr,'母片背景',pageBgs)}}}}
   let elements=[];
   for(let pic of all(doc,'pic')){
    let xfrm=first(pic,'xfrm'),off=first(xfrm,'off'),ext=first(xfrm,'ext'),blip=first(pic,'blip');
    if(!off||!ext||!blip)continue;let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');
    let d=mediaData(norm(path,rels2[id]));if(!d)continue;
    let o={type:'image',data:d,x:+off.getAttribute('x')/EMU/W*100,y:+off.getAttribute('y')/EMU/H*100,w:+ext.getAttribute('cx')/EMU/W*100,h:+ext.getAttribute('cy')/EMU/H*100,source:''};
-   if(o.w>88&&o.h>88){backgrounds.push({data:d,label:'全頁圖'});o.isBg=true}
+   if(o.w>88&&o.h>88){let e={data:d,kind:'全頁背景圖',page:slideNo};backgrounds.push(e);pageBgs.push(e);o.isBg=true}
    elements.push(o)}
   for(let sp of [...all(doc,'sp'),...all(doc,'graphicFrame')]){
    let texts=all(sp,'t').map(t=>t.textContent);if(!texts.join('').trim())continue;
@@ -82,10 +157,28 @@ async function parsePptx(file){
    elements.push({type:'text',text:texts.join('\n'),x:off?+off.getAttribute('x')/EMU/W*100:5,y:off?+off.getAttribute('y')/EMU/H*100:5,w:ext?+ext.getAttribute('cx')/EMU/W*100:60,h:ext?+ext.getAttribute('cy')/EMU/H*100:20,size:Math.min(44,Math.max(12,szPt)),color:clr?'#'+clr.getAttribute('val'):'#111111',bold:!!(rPr&&rPr.getAttribute('b')=='1')})}
   let notes='';let nid=Object.keys(rels2).find(k=>(rels2[k]||'').includes('notesSlides'));
   if(nid){let np=norm(path,rels2[nid]);if(zip[np]){let nd=xml(zipText(zip,np));notes=all(nd,'t').map(t=>t.textContent).filter(t=>!/^\d+$/.test(t)).join('\n')}}
-  out.push({elements,notes})}
+  let slideText=elements.filter(e=>e.type=='text').map(e=>e.text).join(' ');
+  out.push({elements,notes,text:slideText,isCatalog:isCatalogText(slideText),bgData:pageBgs[0]?pageBgs[0].data:'',pageBgs})}
  // dedupe backgrounds
- backgrounds=[...new Map(backgrounds.map(b=>[b.data.slice(0,200)+b.data.length,b])).values()];
+ // label candidates by source page type in this file
+ backgrounds.forEach(b=>{let src=out[b.page-1];b.isCatalog=!!(src&&src.isCatalog);
+  b.label='第'+b.page+'頁・'+(b.isCatalog?'目錄背景':(b.page==1?'封面背景':'內容背景'))+'（'+b.kind+'）'});
+ let seen=new Map();
+ backgrounds.forEach(b=>{let k=b.data.slice(0,200)+b.data.length;
+  if(seen.has(k)){let e=seen.get(k);if(!e.label.includes(b.label))e.label+='、'+b.label;e.isCatalog=e.isCatalog||b.isCatalog}
+  else seen.set(k,{...b})});
+ backgrounds=[...seen.values()];
  return {slides:out,backgrounds,W,H}}
+
+function exampleBackgrounds(){return decks.second?decks.second.backgrounds:[]}
+function applyExampleBackgrounds(){
+ let cands=exampleBackgrounds();if(!cands.length||!slides.length)return;
+ let catalog=cands.find(b=>b.isCatalog);
+ let content=cands.find(b=>!b.isCatalog&&b.page>1)||cands.find(b=>!b.isCatalog)||cands[0];
+ bgData=content.data;pickedBg=content.data;
+ slides.forEach(sl=>{sl.bgData=(sl.isCatalog&&catalog)?catalog.data:content.data});
+}
+function currentBg(){let s=slides[cur];return (s&&s.bgData)||bgData}
 function hitsTeacher(o){return o.x<teacher.x+teacher.w&&o.x+o.w>teacher.x&&o.y<teacher.y+teacher.h&&o.y+o.h>teacher.y}
 function avoidTeacher(o){if(!hitsTeacher(o))return;
  // shrink/move to nearest free side: left of teacher, else above teacher
@@ -96,18 +189,80 @@ function badCount(){let s=slides[cur];return s?s.elements.filter(hitsTeacher).le
 function autoLayout(){slides.forEach(s=>{s.elements=s.elements.filter(e=>!e.isBg);s.elements.forEach(e=>{
  if(e.type=='image'){let k=Math.min(1,42/e.w,58/e.h);e.w*=k;e.h*=k}
  e.x=Math.min(Math.max(0,e.x),96-e.w);e.y=Math.min(Math.max(0,e.y),96-e.h);avoidTeacher(e)})})}
+
+
+function sourceText(im){
+ let parts=[im.srcName,im.author,im.url,im.license].map(x=>(x||'').trim()).filter(Boolean);
+ let body=parts.length?parts.join('，'):(im.source||'').trim();
+ body=body.replace(/^(圖片來源|圖源)\s*[:：]\s*/,'');
+ return body?('圖片來源：'+body):'';
+}
+function slideKeyword(page){
+ let sl=slides[page-1];if(!sl)return '';
+ let texts=sl.elements.filter(e=>e.type=='text').sort((a,b)=>b.size-a.size);
+ return texts.length?texts[0].text.split('\n')[0].slice(0,60):'';
+}
+function openZoom(im,page){$('#zoomImg').src=im.data;$('#zoomCap').textContent='第'+page+'頁圖片';$('#zoom').style.display='flex'}
+function closeZoom(){$('#zoom').style.display='none'}
+function downloadImage(im,page){
+ let ext=(im.data.match(/^data:image\/(\w+)/)||[])[1]||'png';if(ext=='jpeg')ext='jpg';
+ let a=document.createElement('a');a.href=im.data;a.download='第'+page+'頁圖片.'+ext;a.click();
+}
+async function copyText(t,btn){
+ try{await navigator.clipboard.writeText(t);if(btn)btn.textContent='已複製'}
+ catch(e){prompt('複製搜尋關鍵字',t)}
+}
+function aiOrganize(){
+ if(!decks.first){alert('先上傳第一版原始檔');return}
+ if(!decks.second){alert('先上傳第二版範例改版');return}
+ applyExampleBackgrounds();
+ slides.forEach(sl=>{
+  sl.elements=sl.elements.filter(e=>!e.isBg);
+  let texts=sl.elements.filter(e=>e.type=='text'),imgs=sl.elements.filter(e=>e.type=='image');
+  texts.sort((a,b)=>(b.size-a.size)||(a.y-b.y));
+  imgs.forEach(im=>{if(im.source===undefined)im.source='';if(im.confirmed===undefined)im.confirmed=false});
+  let title=texts[0],body=texts.slice(1);
+  if(imgs.length&&texts.length){
+   // example style: image left, title/body right, teacher bottom-right stays clear
+   let iw=34,ih=Math.min(64,iw*0.9);
+   imgs.forEach((im,i)=>{let k=Math.min(iw/im.w,ih/im.h);im.w*=k;im.h*=k;
+     im.x=4+(i%2)*(iw+2);im.y=16+Math.floor(i/2)*(ih+4);avoidTeacher(im)});
+   if(title){title.x=42;title.y=6;title.w=54;title.h=12}
+   body.forEach((t,i)=>{t.x=42;t.y=21+i*13;t.w=54;t.h=12;avoidTeacher(t)});
+  }else if(imgs.length){
+   imgs.forEach((im,i)=>{let k=Math.min(1,40/im.w,52/im.h);im.w*=k;im.h*=k;
+     im.x=5+(i%2)*44;im.y=8+Math.floor(i/2)*40;avoidTeacher(im)});
+  }else{
+   if(title){title.x=6;title.y=7;title.w=88;title.h=13}
+   body.forEach((t,i)=>{t.x=6;t.y=24+i*12;t.w=(24+i*12>teacher.y-14)?58:88;t.h=11;avoidTeacher(t)});
+  }
+  sl.elements.forEach(avoidTeacher);
+ });
+ organized=true;tab='圖源確認';
+ $('#status').textContent='AI整理完成，請逐張確認圖源';
+ render();
+}
+function allImages(){let out=[];slides.forEach((sl,i)=>sl.elements.filter(e=>e.type=='image').forEach(im=>out.push({im,page:i+1})));return out}
+function unconfirmedCount(){return allImages().filter(x=>!x.im.confirmed).length}
+function hint(t){let s=el('span',t);s.className='hint';return s}
+function primaryBtn(t,fn){let b=el('button',t,fn);b.className='primary';return b}
 function render(){renderTabs();let bar=$('#bar');bar.innerHTML='';
- if(tab=='檔案'){bar.append(el('button','上傳第一版',()=>pick('.pptx','first')),el('button','上傳第二版',()=>pick('.pptx','second')))}
- if(tab=='常用'){let s=el('select');['Microsoft JhengHei','PMingLiU','DFKai-SB','Arial'].forEach(f=>{let o=el('option',f=='Microsoft JhengHei'?'微軟正黑體':f);o.value=f;s.append(o)});s.value=font;s.onchange=()=>font=s.value;bar.append(s,el('button','復原',()=>{}))}
- if(tab=='排版'){bar.append(el('button','自動排版',()=>{autoLayout();render()}),el('button','背景',()=>{tab='背景';render()}))}
- if(tab=='背景'){bar.append(el('button','更換背景',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';render()}))}
- if(tab=='圖源'){bar.append(el('span','點圖片填圖源'))}
+ $('#decks').innerHTML='第一版原始檔：<b>'+(deckNames.first||'未上傳')+'</b>　第二版範例改版：<b>'+(deckNames.second||'未上傳')+'</b>';
+ if(tab=='檔案'){bar.append(primaryBtn('上傳第一版原始檔',()=>pick('.pptx','first')),primaryBtn('上傳第二版範例改版',()=>pick('.pptx','second')),primaryBtn('AI整理',aiOrganize),hint('內容保留原始檔，版面與背景照第二版範例'))}
+ if(tab=='常用'){let s=el('select');['Microsoft JhengHei','PMingLiU','DFKai-SB','Arial'].forEach(f=>{let o=el('option',f=='Microsoft JhengHei'?'微軟正黑體':f);o.value=f;s.append(o)});s.value=font;s.onchange=()=>font=s.value;bar.append(s,hint('字體預設微軟正黑體，匯出寫入PPTX'))}
+ if(tab=='排版'){bar.append(primaryBtn('AI整理',aiOrganize),el('button','挑背景',()=>{tab='背景';render()}),hint('AI自動排版、挑背景、縮小圖片，背景也可自己換'))}
+ if(tab=='背景'){bar.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>sl.bgData='');render()}),hint('右側列出第二版擷取到的背景，自己挑一張套用'))}
+ if(tab=='圖源確認'){bar.append(hint('逐張填來源並勾選確認，全部確認後下載第三版'),primaryBtn('下載第三版',exportPptx))}
  if(tab=='檢查'){let imgs=slides.flatMap(s=>s.elements).filter(e=>e.type=='image');bar.append(el('span',slides.length+'頁，圖'+imgs.length+'，缺圖源'+imgs.filter(i=>!i.source).length+'，侵入老師區'+slides.flatMap(s=>s.elements).filter(hitsTeacher).length))}
- if(tab=='匯出'){bar.append(el('button','下載新版本',exportPptx))}
+ if(tab=='匯出'){bar.append(primaryBtn('下載第三版',exportPptx),hint('第三版為可編輯PPTX，老師區保持空白'))}
  renderThumbs();renderStage();renderPanel();
  $('#count').textContent=slides.length?(cur+1)+' / '+slides.length:''}
-function renderThumbs(){let t=$('#thumbs');t.innerHTML='';slides.forEach((s,i)=>{let d=el('div',(i+1)+' '+(s.elements.find(e=>e.type=='text')?.text||'').slice(0,30),()=>{cur=i;sel=null;render()});d.className='thumb'+(i==cur?' on':'');t.append(d)})}
-function renderStage(){$('#bg').src=bgData||'';$('#bg').style.display=bgData?'':'none';$('#fade').style.opacity=bgFade;
+function renderThumbs(){let t=$('#thumbs');t.innerHTML='';
+ if(!slides.length){let d=el('div','尚未上傳\n上傳第一版原始檔後，這裡會列出每一頁');d.className='empty';d.style.whiteSpace='pre-line';t.append(d);return}
+ slides.forEach((s,i)=>{let d=el('div','',()=>{cur=i;sel=null;render()});d.className='thumb'+(i==cur?' on':'');
+  d.append(el('b','第'+(i+1)+'頁'+(s.isCatalog?'・目錄':'')));
+  d.append(document.createTextNode((s.elements.find(e=>e.type=='text')?.text||'').slice(0,36)));t.append(d)})}
+function renderStage(){let cb=currentBg();$('#bg').src=cb||'';$('#bg').style.display=cb?'':'none';$('#fade').style.opacity=bgFade;$('#guide').style.display=slides.length?'none':'';
  let t=$('#teacher');Object.assign(t.style,{left:teacher.x+'%',top:teacher.y+'%',width:teacher.w+'%',height:teacher.h+'%'});
  if(!t.dataset.wired){t.dataset.wired=1;
   t.onpointerdown=ev=>{let resize=ev.target.classList.contains('thandle');ev.preventDefault();ev.stopPropagation();
@@ -122,13 +277,15 @@ function renderStage(){$('#bg').src=bgData||'';$('#bg').style.display=bgData?'':
  let box=$('#els');box.innerHTML='';let s=slides[cur];if(!s)return;
  s.elements.forEach(e=>{let d=document.createElement('div');d.className='el'+(e===sel?' sel':'')+(hitsTeacher(e)?' bad':'');
   Object.assign(d.style,{left:e.x+'%',top:e.y+'%',width:e.w+'%',height:e.h+'%',zIndex:e.type=='image'?2:3});
-  if(e.type=='image'){let im=document.createElement('img');im.src=e.data;d.append(im);if(e.source){let p=el('div','圖源：'+e.source);p.className='src';d.append(p)}}
+  if(e.type=='image'){let im=document.createElement('img');im.src=e.data;d.append(im);let st=sourceText(e);if(st){let p=el('div',st);p.className='src';d.append(p)}}
   else{d.textContent=e.text;d.style.fontSize=(e.size*0.62)+'px';d.style.color=e.color;d.style.fontWeight=e.bold?'700':'400';d.style.fontFamily='"'+font+'",sans-serif'}
   d.onpointerdown=ev=>{sel=e;let sx=ev.clientX,sy=ev.clientY,ox=e.x,oy=e.y,r=$('#stage').getBoundingClientRect();
    let mv=m=>{e.x=ox+(m.clientX-sx)/r.width*100;e.y=oy+(m.clientY-sy)/r.height*100;avoidTeacher(e);renderStage();renderPanel()};
    let up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);render()};
    addEventListener('pointermove',mv);addEventListener('pointerup',up)};box.append(d)})}
 function teacherControls(p){
+ p.append(el('h3','老師區'));
+ let td=el('p','後置放老師的區域，可拖曳虛線框或拉角調整，內容會自動避開');td.className='desc';p.append(td);
  p.append(el('label','老師區寬'));
  let row=el('div');row.style.cssText='display:flex;gap:6px;align-items:center';
  let w=el('input');w.type='range';w.min=12;w.max=60;w.value=teacher.w;w.style.flex='1';
@@ -144,14 +301,71 @@ function teacherControls(p){
  let bad=badCount();p.append(el('div',bad?('侵入老師區：'+bad+'個'):'老師區：空白'));
  p.append(el('hr'))}
 function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
- if(tab=='背景'||tab=='排版'){
-  p.append(el('label','簡報背景'));
-  let grid=el('div');grid.id='bgs';
-  [...(decks.first?.backgrounds||[]),...(decks.second?.backgrounds||[])].forEach(b=>{let im=document.createElement('img');im.src=b.data;im.className=b.data==bgData?'on':'';im.onclick=()=>{bgData=b.data;render()};grid.append(im)});
-  p.append(grid,el('button','更換背景',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';render()}));
-  p.append(el('label','淡化'));let f=el('input');f.type='range';f.min=0;f.max=.8;f.step=.05;f.value=bgFade;f.oninput=()=>{bgFade=+f.value;renderStage()};p.append(f);
+
+ if(tab=='圖源確認'){
+  p.append(el('h3','圖源確認'));
+  let d=el('p','逐張確認來源，全部確認後下載第三版');d.className='desc';p.append(d);
+  let list=allImages();
+  if(!list.length){let e=el('div','沒有圖片\\n確認完成，可下載第三版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
+  list.forEach(({im,page})=>{
+   let box=el('div');box.style.cssText='border-top:1px solid #dde6e3;padding:12px 0';
+   let filled=!!sourceText(im);
+   let head=el('div','第'+page+'頁・'+(im.confirmed?'已確認':(filled?'待確認':'待填來源')));
+   head.style.cssText='font-size:13px;font-weight:700;color:'+(im.confirmed?'#0b6b5e':'#a93226');
+   let thumb=document.createElement('img');thumb.src=im.data;thumb.alt='第'+page+'頁圖片，點圖放大';
+   thumb.title='點圖放大';
+   thumb.style.cssText='width:100%;max-height:150px;object-fit:contain;background:#f2f5f4;border:1px solid #dde6e3;margin:6px 0;cursor:zoom-in';
+   thumb.onclick=()=>openZoom(im,page);
+   let kw=slideKeyword(page);
+   let tools=el('div');tools.className='rowbtns';tools.style.marginTop='2px';
+   let copyBtn=el('button','複製搜尋關鍵字',()=>copyText(kw,copyBtn));
+   tools.append(
+     el('button','點圖放大',()=>openZoom(im,page)),
+     el('button','下載單張圖片',()=>downloadImage(im,page)),
+     copyBtn,
+     el('button','開啟圖片搜尋',()=>window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(kw),'_blank')));
+   let kwLine=el('p','搜尋關鍵字：'+(kw||'（本頁無標題）'));kwLine.className='desc';
+   box.append(head,thumb,tools,kwLine);
+   [['srcName','來源','例：National Maritime Museum'],['author','作者','作者或機構'],['url','網址','貼上來源網址'],['license','授權','例：公有領域／CC BY']].forEach(([key,label,ph])=>{
+     box.append(el('label',label));
+     let inp=el('input');inp.type='text';inp.value=im[key]||'';inp.placeholder=ph;
+     inp.oninput=()=>{im[key]=inp.value;im.source=sourceText(im).replace(/^圖片來源：/,'');renderStage()};
+     inp.onchange=()=>renderPanel();
+     box.append(inp);
+   });
+   let preview=el('p',sourceText(im)||'圖片來源：（填寫後顯示）');preview.className='desc';box.append(preview);
+   let lab=el('label');lab.style.cssText='display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer';
+   let cb=el('input');cb.type='checkbox';cb.checked=!!im.confirmed;cb.style.width='auto';
+   cb.onchange=()=>{im.confirmed=cb.checked;render()};
+   lab.append(cb,document.createTextNode('已確認圖源'));
+   box.append(lab);p.append(box);
+  });
+  let left=unconfirmedCount();
+  let foot=el('p',left?('還剩'+left+'張待確認'):'圖源全部確認完成');foot.className='desc';p.append(foot);
+  let row=el('div');row.className='rowbtns';row.append(primaryBtn('下載第三版',exportPptx));p.append(row);
   return}
- if(!sel){p.append(el('span','點選文字或圖片'));return}
+ if(tab=='背景'||tab=='排版'){
+  p.append(el('h3','背景'));
+  let bd=el('p','背景從第二版裡面挑，點一張套用到目前頁，目錄頁預設用目錄背景');bd.className='desc';p.append(bd);
+  let cands=exampleBackgrounds();
+  if(!cands.length){let e=el('div','尚未擷取到背景\n先上傳第二版範例改版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
+  let grid=el('div');grid.id='bgs';
+  cands.forEach(b=>{let item=el('div','',()=>{pickedBg=b.data;bgData=b.data;if(slides[cur])slides[cur].bgData=b.data;render()});
+   item.className='bgitem'+(b.data==currentBg()?' on':'');
+   let im=document.createElement('img');im.src=b.data;im.alt=b.label;
+   item.append(im,el('span',b.label));grid.append(item)});
+  p.append(grid);
+  let row=el('div');row.className='rowbtns';
+  row.append(el('button','套用到全部內容頁',()=>{if(!pickedBg)return;slides.forEach(sl=>{if(!sl.isCatalog)sl.bgData=pickedBg});bgData=pickedBg;render()}),
+             el('button','套用到目錄頁',()=>{if(!pickedBg)return;slides.forEach(sl=>{if(sl.isCatalog)sl.bgData=pickedBg});render()}));
+  p.append(row);
+  let row2=el('div');row2.className='rowbtns';
+  row2.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>sl.bgData='');render()}));
+  p.append(row2);
+  p.append(el('label','背景淡化'));let f=el('input');f.type='range';f.min=0;f.max=.8;f.step=.05;f.value=bgFade;f.oninput=()=>{bgFade=+f.value;renderStage()};p.append(f);
+  return}
+ if(!sel){p.append(el('h3','選取內容'));let d=el('p','點選畫布上的文字改字級與顏色，點圖片改大小與填圖源');d.className='desc';p.append(d);return}
+ p.append(el('h3',sel.type=='text'?'文字':'圖片'));
  if(sel.type=='text'){
   p.append(el('label','字級'));let s=el('input');s.type='number';s.value=sel.size;s.oninput=()=>{sel.size=+s.value;renderStage()};p.append(s);
   p.append(el('label','顏色'));let c=el('input');c.type='color';c.value=sel.color;c.oninput=()=>{sel.color=c.value;renderStage()};p.append(c);
@@ -159,21 +373,25 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
  else{
   p.append(el('label','圖片大小'));let s=el('input');s.type='range';s.min=8;s.max=70;s.value=sel.w;
   s.oninput=()=>{let k=+s.value/sel.w;sel.w*=k;sel.h*=k;avoidTeacher(sel);renderStage()};p.append(s);
-  p.append(el('label','圖源'));let src=el('input');src.value=sel.source;src.placeholder='來源／作者／網址';src.oninput=()=>{sel.source=src.value;renderStage()};p.append(src)}}
+  p.append(el('label','圖源'));let src=el('input');src.type='text';src.value=sel.source;src.placeholder='打圖片來源，匯出自動加「圖片來源：」';src.oninput=()=>{sel.srcName=src.value;sel.source=sourceText(sel).replace(/^圖片來源：/,'');renderStage()};p.append(src)}}
 async function exportPptx(){
- if(!slides.length)return alert('先上傳第二版');
+ if(!decks.first||!slides.length)return alert('先上傳第一版原始檔');
+ if(!organized){alert('先按AI整理');return}
+ let left=unconfirmedCount();
+ if(left){tab='圖源確認';render();alert('還有'+left+'張圖源待確認，確認後再下載第三版');return}
  let pptx=new PptxGenJS();pptx.defineLayout({name:'W',width:13.333,height:7.5});pptx.layout='W';
  slides.forEach(s=>s.elements.forEach(avoidTeacher));
  for(let s of slides){let sl=pptx.addSlide();
-  if(bgData)sl.background={data:bgData};
+  let sb=s.bgData||bgData;if(sb)sl.background={data:sb};
   if(bgFade>0)sl.addShape('rect',{x:0,y:0,w:13.333,h:7.5,fill:{color:'FFFFFF',transparency:100-bgFade*100},line:{type:'none'}});
   for(let e of s.elements){let x=e.x/100*13.333,y=e.y/100*7.5,w=e.w/100*13.333,h=e.h/100*7.5;
    if(e.type=='image'){sl.addImage({data:e.data,x,y,w,h});
-   if(e.source){let sy=y+h;let srcBox={x:e.x,y:(sy/7.5*100),w:e.w,h:4};
+   let st=sourceText(e);
+   if(st){let sy=y+h;let srcBox={x:e.x,y:(sy/7.5*100),w:e.w,h:4};
     if(hitsTeacher(srcBox))sy=Math.max(0,y-.28);
-    sl.addText('圖源：'+e.source,{x,y:sy,w,h:.25,fontFace:font,fontSize:9,color:'333333'})}}
+    sl.addText(st,{x,y:sy,w,h:.25,fontFace:font,fontSize:9,color:'333333'})}}
    else sl.addText(e.text,{x,y,w,h,fontFace:font,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),valign:'top',margin:0})}
   if(s.notes)sl.addNotes(s.notes)}
- await pptx.writeFile({fileName:'新版本.pptx'});$('#status').textContent='已下載新版本'}
+ await pptx.writeFile({fileName:'第三版.pptx'});$('#status').textContent='已下載第三版PPTX'}
 render();
 </script></body></html>
