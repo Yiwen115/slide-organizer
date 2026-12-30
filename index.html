@@ -11,7 +11,7 @@ header{background:#fff;border-bottom:1px solid #cfdad7}
 .brand{display:flex;align-items:baseline;gap:18px;padding:14px 22px 10px;border-bottom:3px solid #0b4f4a}
 .brand h1{margin:0;font-size:24px;letter-spacing:.04em;color:#0b4f4a}
 .brand p{margin:0;color:#4c625e;font-size:14px}
-.brand .decks{margin-left:auto;text-align:right;font-size:13px;color:#4c625e;white-space:nowrap}
+.brand .decks{margin-left:auto;text-align:right;font-size:13px;color:#4c625e;overflow-wrap:anywhere}
 .brand .decks b{color:#0b4f4a}
 .tabs{display:flex;gap:2px;padding:8px 22px 0;overflow-x:auto;white-space:nowrap}
 .tabs button{flex:0 0 auto;border:1px solid #cfdad7;border-bottom:0;background:#eef3f2;padding:8px 20px;color:#33514c;border-radius:3px 3px 0 0}
@@ -19,7 +19,7 @@ header{background:#fff;border-bottom:1px solid #cfdad7}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 22px;border-top:1px solid #dde6e3;min-height:54px;background:#fff}
 .bar .hint{color:#5a716c;font-size:13px;margin-left:4px}
 .bar select{padding:7px 10px;border:1px solid #b9c8c4;border-radius:3px;background:#fff}
-main{display:grid;grid-template-columns:212px minmax(0,1fr) 302px;min-height:calc(100vh - 196px)}
+main{display:grid;grid-template-columns:212px minmax(0,1fr) 320px;min-height:calc(100vh - 196px);width:100%}main>*{min-width:0}
 .colhead{padding:14px 16px 10px;border-bottom:1px solid #dde6e3}
 .colhead h2{margin:0;font-size:16px;color:#0b4f4a}
 .colhead p{margin:3px 0 0;font-size:12.5px;color:#5a716c;line-height:1.45}
@@ -32,7 +32,7 @@ main{display:grid;grid-template-columns:212px minmax(0,1fr) 302px;min-height:cal
 #stageWrap{overflow:auto;display:flex;flex-direction:column;padding:0 22px 20px}
 #stageWrap .colhead{padding-left:0;padding-right:0;border-bottom:0;display:flex;align-items:baseline;gap:14px}
 #stageWrap .colhead p{margin:0}
-#stage{position:relative;width:min(100%,1180px);aspect-ratio:16/9;background:#fff;border:1px solid #b9c8c4;overflow:hidden;margin:2px auto 0}
+#stage{position:relative;width:100%;max-width:1180px;aspect-ratio:16/9;background:#fff;border:1px solid #b9c8c4;overflow:hidden;margin:2px auto 0;container-type:inline-size}
 #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #guide{position:absolute;left:0;top:0;bottom:0;width:66%;padding:6% 7%;background:#fff;z-index:5}
@@ -45,10 +45,10 @@ main{display:grid;grid-template-columns:212px minmax(0,1fr) 302px;min-height:cal
 #teacher{position:absolute;border:2px dashed #c0392b;background:rgba(192,57,43,.07);z-index:50;cursor:move;touch-action:none}
 #teacher .tlabel{position:absolute;left:5px;top:3px;font-size:12px;color:#a93226;background:rgba(255,255,255,.9);padding:1px 6px;pointer-events:none}
 #teacher .thandle{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:#fff;border:2px solid #c0392b;border-radius:50%;cursor:nwse-resize;touch-action:none}
-.el{position:absolute;cursor:move;white-space:pre-wrap;overflow:hidden;line-height:1.25}
+.el{position:absolute;cursor:move;white-space:pre-wrap;overflow:hidden;line-height:1.35;overflow-wrap:break-word}
 .el img{width:100%;height:100%;object-fit:contain;display:block}
 .el.sel{outline:2px solid #0b6b5e}.el.bad{outline:3px solid #c0392b}
-.src{font-size:10px;color:#333;background:rgba(255,255,255,.85)}
+.srcbox{position:absolute;z-index:4;color:#333;line-height:1.35;overflow:hidden;overflow-wrap:anywhere}
 aside{background:#fff;border-left:1px solid #cfdad7;overflow:auto}
 #panel{padding:4px 16px 18px}
 #panel h3{margin:16px 0 2px;font-size:15px;color:#0b4f4a}
@@ -103,7 +103,7 @@ $('#file').onchange=async e=>{let f=e.target.files[0];if(!f)return;
  if(pickTarget=='bg'){bgData=await dataUrl(f);pickedBg=bgData;if(slides[cur])slides[cur].bgData=bgData;render();return}
  let d=await parsePptx(f);decks[pickTarget]=d;deckNames[pickTarget]=f.name;organized=false;
  if(pickTarget=='first'){slides=structuredClone(d.slides);cur=0;sel=null;autoLayout();applyExampleBackgrounds()}
- if(pickTarget=='second'){applyExampleBackgrounds()}
+ if(pickTarget=='second'){for(let b of d.backgrounds)b.data=await shrinkBg(b.data);applyExampleBackgrounds()}
  $('#status').textContent=(pickTarget=='first'?'已上傳第一版原始檔：':'已上傳第二版範例改版：')+f.name;render()};
 function dataUrl(f){return new Promise(r=>{let x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)})}
 function xml(s){return new DOMParser().parseFromString(s,'application/xml')}
@@ -121,6 +121,7 @@ function all(n,tag){return [...n.getElementsByTagNameNS('*',tag)]}
 function first(n,tag){return all(n,tag)[0]}
 function relMap(doc){let m={};all(doc,'Relationship').forEach(r=>m[r.getAttribute('Id')]=r.getAttribute('Target'));return m}
 function norm(base,target){if(!target)return'';if(target.startsWith('/'))return target.slice(1);let p=base.split('/').slice(0,-1);target.split('/').forEach(x=>x=='..'?p.pop():x!='.'&&p.push(x));return p.join('/')}
+function isCatalogText(t){return /目錄|contents|agenda|outline|大綱|field of maritime|漁場與漁撈/i.test(t||'')}
 async function parsePptx(file){
  let zip=await unzip(file),pres=xml(zipText(zip,'ppt/presentation.xml'));
  let sz=first(pres,'sldSz'),W=+sz.getAttribute('cx')/EMU,H=+sz.getAttribute('cy')/EMU;
@@ -128,55 +129,85 @@ async function parsePptx(file){
  let ids=all(pres,'sldId').map(n=>rels[n.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')]);
  let backgrounds=[],out=[],slideNo=0;
  function mediaData(path){let buf=zip[path];if(!buf)return'';let ext=path.split('.').pop().toLowerCase().replace('jpg','jpeg'),bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));return 'data:image/'+ext+';base64,'+btoa(bin)}
- function isCatalogText(t){return /目錄|contents|agenda|outline|大綱/i.test(t||'')}
- async function bgFrom(doc,path,rels2,kind,pageBgs){
-   for(let bg of all(doc,'bg')){let blip=first(bg,'blip');if(blip){let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');let d=mediaData(norm(path,rels2[id]));if(d){let e={data:d,kind:kind,page:slideNo};backgrounds.push(e);pageBgs.push(e)}}}
+ async function bgFrom(doc,path,rels2,kind,pageBgs,layoutName){
+   for(let bg of all(doc,'bg')){let blip=first(bg,'blip');if(blip){let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');let d=mediaData(norm(path,rels2[id]));if(d){let e={data:d,kind:kind,page:slideNo,layoutName:layoutName||''};backgrounds.push(e);pageBgs.push(e)}}}
  }
+ function layoutNameOf(doc){let c=first(doc,'cSld');return c?(c.getAttribute('name')||''):''}
  for(let target of ids){slideNo++;
   let path=norm('ppt/presentation.xml',target),doc=xml(zipText(zip,path));
   let rp=path.replace(/slides\//,'slides/_rels/')+'.rels',rels2=zip[rp]?relMap(xml(zipText(zip,rp))):{};
   let pageBgs=[];
-  await bgFrom(doc,path,rels2,'頁面背景',pageBgs);
+  await bgFrom(doc,path,rels2,'頁面背景',pageBgs,'');let myLayout='';
   // layout -> master background
   let layoutId=Object.keys(rels2).find(k=>(rels2[k]||'').includes('slideLayouts'));
-  if(layoutId){let lp=norm(path,rels2[layoutId]);if(zip[lp]){let ld=xml(zipText(zip,lp));let lrp=lp.replace(/slideLayouts\//,'slideLayouts/_rels/')+'.rels';let lr=zip[lrp]?relMap(xml(zipText(zip,lrp))):{};await bgFrom(ld,lp,lr,'版面背景',pageBgs);
-    let mid=Object.keys(lr).find(k=>(lr[k]||'').includes('slideMasters'));if(mid){let mp=norm(lp,lr[mid]);if(zip[mp]){let md=xml(zipText(zip,mp));let mrp=mp.replace(/slideMasters\//,'slideMasters/_rels/')+'.rels';let mr=zip[mrp]?relMap(xml(zipText(zip,mrp))):{};await bgFrom(md,mp,mr,'母片背景',pageBgs)}}}}
+  if(layoutId){let lp=norm(path,rels2[layoutId]);if(zip[lp]){let ld=xml(zipText(zip,lp));myLayout=layoutNameOf(ld);let lrp=lp.replace(/slideLayouts\//,'slideLayouts/_rels/')+'.rels';let lr=zip[lrp]?relMap(xml(zipText(zip,lrp))):{};await bgFrom(ld,lp,lr,'版面背景',pageBgs,myLayout);
+    let mid=Object.keys(lr).find(k=>(lr[k]||'').includes('slideMasters'));if(mid){let mp=norm(lp,lr[mid]);if(zip[mp]){let md=xml(zipText(zip,mp));let mrp=mp.replace(/slideMasters\//,'slideMasters/_rels/')+'.rels';let mr=zip[mrp]?relMap(xml(zipText(zip,mrp))):{};await bgFrom(md,mp,mr,'母片背景',pageBgs,myLayout)}}}}
   let elements=[];
   for(let pic of all(doc,'pic')){
    let xfrm=first(pic,'xfrm'),off=first(xfrm,'off'),ext=first(xfrm,'ext'),blip=first(pic,'blip');
    if(!off||!ext||!blip)continue;let id=blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','embed');
    let d=mediaData(norm(path,rels2[id]));if(!d)continue;
    let o={type:'image',data:d,x:+off.getAttribute('x')/EMU/W*100,y:+off.getAttribute('y')/EMU/H*100,w:+ext.getAttribute('cx')/EMU/W*100,h:+ext.getAttribute('cy')/EMU/H*100,source:''};
-   if(o.w>88&&o.h>88){let e={data:d,kind:'全頁背景圖',page:slideNo};backgrounds.push(e);pageBgs.push(e);o.isBg=true}
+   if(o.w>99&&o.w<102&&o.h>99&&o.h<102){let e={data:d,kind:'全頁背景圖',page:slideNo,layoutName:'',fullPic:true};backgrounds.push(e);pageBgs.push(e);o.isBg=true}
    elements.push(o)}
   for(let sp of [...all(doc,'sp'),...all(doc,'graphicFrame')]){
-   let texts=all(sp,'t').map(t=>t.textContent);if(!texts.join('').trim())continue;
+   let paras=[];all(sp,'p').forEach(pa=>{let cur='';[...pa.childNodes].forEach(n=>{let ln=n.localName||n.local;if(ln=='br'){paras.push(cur);cur=''}else if(ln=='r'||ln=='fld'){cur+=all(n,'t').map(t=>t.textContent).join('')}});paras.push(cur)});
+   paras=paras.map(t=>t.replace(/\s+$/,'')).filter(t=>t.trim());
+   if(!paras.length)continue;
    let xfrm=first(sp,'xfrm'),off=xfrm&&first(xfrm,'off'),ext=xfrm&&first(xfrm,'ext');
-   let rPr=first(sp,'rPr'),szPt=rPr&&rPr.getAttribute('sz')?+rPr.getAttribute('sz')/100:24;
+   let sizes=all(sp,'rPr').map(r=>r.getAttribute('sz')?+r.getAttribute('sz')/100:0).filter(Boolean);
+   let szPt=sizes.length?Math.max(...sizes):24;
    let clr=first(sp,'srgbClr');
-   elements.push({type:'text',text:texts.join('\n'),x:off?+off.getAttribute('x')/EMU/W*100:5,y:off?+off.getAttribute('y')/EMU/H*100:5,w:ext?+ext.getAttribute('cx')/EMU/W*100:60,h:ext?+ext.getAttribute('cy')/EMU/H*100:20,size:Math.min(44,Math.max(12,szPt)),color:clr?'#'+clr.getAttribute('val'):'#111111',bold:!!(rPr&&rPr.getAttribute('b')=='1')})}
+   elements.push({type:'text',text:paras.join('\n'),x:off?+off.getAttribute('x')/EMU/W*100:5,y:off?+off.getAttribute('y')/EMU/H*100:5,w:ext?+ext.getAttribute('cx')/EMU/W*100:60,h:ext?+ext.getAttribute('cy')/EMU/H*100:20,size:Math.min(44,Math.max(12,szPt)),color:clr?'#'+clr.getAttribute('val'):'#111111',bold:all(sp,'rPr').some(r=>r.getAttribute('b')=='1')})}
   let notes='';let nid=Object.keys(rels2).find(k=>(rels2[k]||'').includes('notesSlides'));
   if(nid){let np=norm(path,rels2[nid]);if(zip[np]){let nd=xml(zipText(zip,np));notes=all(nd,'t').map(t=>t.textContent).filter(t=>!/^\d+$/.test(t)).join('\n')}}
   let slideText=elements.filter(e=>e.type=='text').map(e=>e.text).join(' ');
-  out.push({elements,notes,text:slideText,isCatalog:isCatalogText(slideText),bgData:pageBgs[0]?pageBgs[0].data:'',pageBgs})}
+  out.push({elements,notes,text:slideText,isCatalog:isCatalogText(slideText),layoutName:myLayout,bgData:'',pageBgs})}
  // dedupe backgrounds
  // label candidates by source page type in this file
- backgrounds.forEach(b=>{let src=out[b.page-1];b.isCatalog=!!(src&&src.isCatalog);
-  b.label='第'+b.page+'頁・'+(b.isCatalog?'目錄背景':(b.page==1?'封面背景':'內容背景'))+'（'+b.kind+'）'});
+ backgrounds.forEach(b=>{let src=out[b.page-1];
+  // role by origin, not by guessing from page number: master=content, title layout=cover,
+  // catalog slide's own full-page picture / layout = catalog (that one page has no LOGO by design)
+  if(b.kind=='母片背景')b.role='content';
+  else if(/標題投影片|title slide/i.test(b.layoutName||''))b.role='cover';
+  else if(src&&src.isCatalog)b.role='catalog';
+  else if(b.page==1)b.role='cover';
+  else b.role='content';
+  b.isCatalog=b.role=='catalog';
+  b.label='第'+b.page+'頁・'+({cover:'封面背景',catalog:'目錄背景',content:'內容背景'}[b.role])+'（'+b.kind+(b.layoutName?'・'+b.layoutName:'')+'）'});
  let seen=new Map();
  backgrounds.forEach(b=>{let k=b.data.slice(0,200)+b.data.length;
-  if(seen.has(k)){let e=seen.get(k);if(!e.label.includes(b.label))e.label+='、'+b.label;e.isCatalog=e.isCatalog||b.isCatalog}
-  else seen.set(k,{...b})});
+  if(seen.has(k)){let e=seen.get(k);if(!e.label.includes(b.label))e.label+='、'+b.label;
+   e.roles=[...new Set([...(e.roles||[e.role]),b.role])];e.isCatalog=e.isCatalog||b.isCatalog;e.fullPic=e.fullPic||b.fullPic}
+  else seen.set(k,{...b,roles:[b.role]})});
  backgrounds=[...seen.values()];
  return {slides:out,backgrounds,W,H}}
 
+async function shrinkBg(data){try{
+ let img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=data});
+ if(img.width<=1920)return data;
+ let c=document.createElement('canvas');c.width=1920;c.height=Math.round(1920*img.height/img.width);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',0.85)}catch(e){return data}}
 function exampleBackgrounds(){return decks.second?decks.second.backgrounds:[]}
+function slideKind(sl,i){
+ if(i==0)return 'cover';
+ if(sl.isCatalog||isCatalogText(sl.text))return 'catalog';
+ let imgs=sl.elements.filter(e=>e.type=='image'&&!e.isBg);
+ if(imgs.length)return 'image';
+ return 'text';
+}
 function applyExampleBackgrounds(){
  let cands=exampleBackgrounds();if(!cands.length||!slides.length)return;
- let catalog=cands.find(b=>b.isCatalog);
- let content=cands.find(b=>!b.isCatalog&&b.page>1)||cands.find(b=>!b.isCatalog)||cands[0];
+ let byRole=r=>cands.filter(b=>(b.roles||[b.role]).includes(r));
+ let cover=byRole('cover')[0]||cands[0];
+ // catalog: prefer the catalog slide's own full-page picture (the one designated page without LOGO);
+ // every other background keeps its LOGO exactly as in the second deck
+ let catalog=byRole('catalog').find(b=>b.fullPic)||byRole('catalog')[0]||cover;
+ let content=byRole('content').find(b=>b.kind=='母片背景')||byRole('content')[0]||cover;
  bgData=content.data;pickedBg=content.data;
- slides.forEach(sl=>{sl.bgData=(sl.isCatalog&&catalog)?catalog.data:content.data});
+ slides.forEach((sl,i)=>{let k=slideKind(sl,i);sl.kind=k;
+  sl.bgData=k=='cover'?cover.data:(k=='catalog'?catalog.data:content.data);sl.bgRole=(k=='cover'||k=='catalog')?k:'content'});
 }
 function currentBg(){let s=slides[cur];return (s&&s.bgData)||bgData}
 function hitsTeacher(o){return o.x<teacher.x+teacher.w&&o.x+o.w>teacher.x&&o.y<teacher.y+teacher.h&&o.y+o.h>teacher.y}
@@ -186,12 +217,9 @@ function avoidTeacher(o){if(!hitsTeacher(o))return;
  else if(o.y<teacher.y&&teacher.y-o.y>=10){o.h=Math.min(o.h,teacher.y-o.y)}
  else{o.x=Math.max(0,teacher.x-o.w);if(hitsTeacher(o))o.y=Math.max(0,teacher.y-o.h)}}
 function badCount(){let s=slides[cur];return s?s.elements.filter(hitsTeacher).length:0}
-function autoLayout(){slides.forEach(s=>{s.elements=s.elements.filter(e=>!e.isBg);s.elements.forEach(e=>{
- if(e.type=='image'){let k=Math.min(1,42/e.w,58/e.h);e.w*=k;e.h*=k}
- e.x=Math.min(Math.max(0,e.x),96-e.w);e.y=Math.min(Math.max(0,e.y),96-e.h);avoidTeacher(e)})})}
-
-
+function autoLayout(){slides.forEach((sl,i)=>{sl.elements=sl.elements.filter(e=>!e.isBg);sl.kind=slideKind(sl,i)})}
 function sourceText(im){
+ if(im.apa)return '圖片來源：'+im.apa.replace(/^圖片來源\s*[:：]\s*/,'');
  let parts=[im.srcName,im.author,im.url,im.license].map(x=>(x||'').trim()).filter(Boolean);
  let body=parts.length?parts.join('，'):(im.source||'').trim();
  body=body.replace(/^(圖片來源|圖源)\s*[:：]\s*/,'');
@@ -212,34 +240,121 @@ async function copyText(t,btn){
  try{await navigator.clipboard.writeText(t);if(btn)btn.textContent='已複製'}
  catch(e){prompt('複製搜尋關鍵字',t)}
 }
+// ---- source candidates: AI finds first, batch-applies, user only confirms / fixes ----
+// Known candidates keyed by first-deck page + image index, from prior verified checking.
+// status 'checked' = original work / holding institution verified; 'pending' = candidate only,
+// original source or licence NOT confirmed, never present as confirmed.
+const KNOWN_SOURCES={
+ '4-1':{name:'National Maritime Museum, Greenwich（BHC2702）',author:'António Manuel da Fonseca, 1838',url:'https://www.rmg.co.uk/collections/objects/rmgc-object-14176',license:'畫作公有領域，博物館影像使用須洽RMG Images',keyword:'Fonseca Vasco da Gama 1838 BHC2702 National Maritime Museum',status:'checked',apa:"National Maritime Museum. (n.d.). Vasco da Gama [Painting by António Manuel da Fonseca, 1838]. Royal Museums Greenwich. https://www.rmg.co.uk/collections/objects/rmgc-object-14176"},
+ '5-1':{name:'Encyclopaedia Britannica',author:'Vasco da Gama first voyage to India, 1497-99',url:'https://www.britannica.com/biography/Vasco-da-Gama',license:'Britannica版權所有，非公有領域，公開或商業使用須授權',keyword:'Britannica Vasco da Gama first voyage to India 1497 99 map',status:'checked',apa:"Encyclopædia Britannica, Inc. (n.d.). Vasco da Gama's first voyage to India, 1497–99 [Map]. Britannica. https://www.britannica.com/biography/Vasco-da-Gama"},
+ '6-1':{name:'國立臺灣歷史博物館',author:'Johan Nieuhof, Nagel-Boom, p.134, 1693重刊本',url:'https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174',license:'PDM公眾領域',keyword:'Johan Nieuhof Nagel-Boom 1693 國立臺灣歷史博物館',status:'checked',apa:"Nieuhof, J. (1693). Nagel-Boom [Engraving]. National Museum of Taiwan History. https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174"},
+ '6-2':{name:'國立臺灣歷史博物館',author:'Johan Nieuhof, Kaneel-Boom, p.133, 1693重刊本',url:'https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174',license:'PDM公眾領域',keyword:'Johan Nieuhof Kaneel-Boom 1693 國立臺灣歷史博物館',status:'checked',apa:"Nieuhof, J. (1693). Kaneel-Boom [Engraving]. National Museum of Taiwan History. https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174"},
+ '6-3':{name:'國立臺灣歷史博物館',author:'Johan Nieuhof, Peper-Boom, p.138, 1693重刊本',url:'https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174',license:'PDM公眾領域',keyword:'Johan Nieuhof Peper-Boom 1693 國立臺灣歷史博物館',status:'checked',apa:"Nieuhof, J. (1693). Peper-Boom [Engraving]. National Museum of Taiwan History. https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174"},
+ '6-4':{name:'國立臺灣歷史博物館',author:'Johan Nieuhof, Noot-Muskaat-Boom, p.136, 1693重刊本',url:'https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174',license:'PDM公眾領域',keyword:'Johan Nieuhof Noot-Muskaat-Boom 1693 國立臺灣歷史博物館',status:'checked',apa:"Nieuhof, J. (1693). Noot-Muskaat-Boom [Engraving]. National Museum of Taiwan History. https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&rno=2003.015.0174"},
+ '8-1':{name:'待確認（仿古西班牙帆船照片）',author:'船名與攝影者待確認',url:'',license:'待確認，現代照片推定仍受著作權保護',keyword:'Spanish galleon replica ship photo 仿古西班牙帆船',status:'pending'},
+ '9-1':{name:'待確認（Magellan教學地圖）',author:'作者與出版來源待確認',url:'',license:'待確認，現代地圖推定仍受著作權保護',keyword:"Magellan's Circumnavigation of the World map",status:'pending'},
+ '10-1':{name:'Archivo General de Indias（MP-Filipinas, 192）',author:'Álava艦隊Cádiz-Callao-Manila航線圖, 1795-1796',url:'https://www.redalyc.org/journal/7370/737078873009/737078873009.pdf',license:'手稿公有領域，PARES直接條目未找到',keyword:'Archivo General de Indias MP-Filipinas 192 Álava Cádiz Callao Manila',status:'checked',apa:"Archivo General de Indias. (1795–1796). Álava fleet route Cádiz–Callao–Manila [Map, MP-Filipinas, 192]."},
+ '11-1':{name:'Biblioteca Nacional de España（MSS/13228, h.389）',author:'東南亞與菲律賓地圖, Madrid, 1870',url:'https://datos.bne.es/edicion/biam0000009688.html',license:'1870年手繪地圖公有領域，數位影像依該館條款',keyword:'Biblioteca Nacional de España MSS/13228 Filipinas mapa 1870',status:'checked',apa:"Biblioteca Nacional de España. (1870). Southeast Asia and the Philippines [Map, MSS/13228, h.389]. https://datos.bne.es/edicion/biam0000009688.html"},
+ '12-1':{name:'Lilly Library, Indiana University（Boxer Codex）',author:'淡水Tamchuy, 約1590',url:'https://commons.wikimedia.org/wiki/File:%E6%B7%A1%E6%B0%B4_Tamchuy_-_Couple_from_Tamsui,_Taiwan_-_Boxer_Codex_(1590).jpg',license:'公有領域',keyword:'Boxer Codex Tamchuy Tamsui 1590 Lilly Library',status:'checked',apa:"Lilly Library, Indiana University. (ca. 1590). Tamchuy, couple from Tamsui, Taiwan [Illustration]. Boxer Codex. https://commons.wikimedia.org/wiki/File:%E6%B7%A1%E6%B0%B4_Tamchuy_-_Couple_from_Tamsui,_Taiwan_-_Boxer_Codex_(1590).jpg"},
+ '12-2':{name:'Lilly Library, Indiana University（Boxer Codex）',author:'雞籠Cheylam, 約1590',url:'',license:'公有領域',keyword:'Boxer Codex Cheylam Keelung 1590 Lilly Library',status:'checked',apa:"Lilly Library, Indiana University. (ca. 1590). Cheylam, couple from Keelung, Taiwan [Illustration]. Boxer Codex."},
+ '13-1':{name:'Archivo General de Indias（MP-FILIPINAS,6）, 經PARES取得',author:'Hernando de los Ríos Coronel, 1597',url:'http://pares.mcu.es/ParesBusquedas20/catalogo/description/18775',license:'公有領域文件影像，須註明西班牙文化部及來源',keyword:'Hernando de los Ríos Coronel 1597 MP-FILIPINAS 6 PARES',status:'checked',apa:"Ríos Coronel, H. de los. (1597). Map of Taiwan's coastline [Map, MP-FILIPINAS,6]. Archivo General de Indias. http://pares.mcu.es/ParesBusquedas20/catalogo/description/18775"},
+ '14-1':{name:'待確認（Archivo General de Indias, MP Filipinas,216）',author:'Descripción del puerto de los españoles en Ysla Hermosa，年份1626與文獻1630不一致待確認',url:'',license:'待確認',keyword:'Descripción del puerto de los españoles en Ysla Hermosa MP Filipinas 216',status:'pending'},
+ '16-1':{name:'待確認（VOC徽章）',author:'原始出處與繪製者待確認',url:'',license:'待確認',keyword:'VOC emblem Vereenigde Oost-Indische Compagnie logo wreath',status:'pending'},
+ '17-1':{name:'待確認（VOC六商會位置示意圖）',author:'繪製來源待確認',url:'',license:'待確認',keyword:'VOC zes kamers map Amsterdam Middelburg Delft Rotterdam Hoorn Enkhuizen',status:'pending'},
+ '18-1':{name:'待確認（阿姆斯特丹Oost-Indisch Huis）',author:'拍攝者待確認',url:'',license:'待確認',keyword:'Oost-Indisch Huis Amsterdam canal facade photo',status:'pending'},
+ '19-1':{name:'待確認（VOC船Amsterdam號複製品）',author:'拍攝者待確認',url:'',license:'待確認',keyword:'VOC ship Amsterdam replica Het Scheepvaartmuseum photo',status:'pending'},
+ '20-1':{name:'荷蘭國家圖書館 Atlas Van der Hem',author:'Jan Jansen Visser, 澎湖風櫃尾荷蘭堡壘圖, 約1623',url:'',license:'原作公有領域，直接典藏連結未查得',keyword:'Jan Jansen Visser Penghu Dutch fort 1623 Atlas Van der Hem',status:'checked',apa:"Visser, J. J. (ca. 1623). Dutch fort at Fengguiwei, Penghu [Map]. Atlas Van der Hem, National Library of the Netherlands."},
+ '21-1':{name:'待確認（澎湖蛇頭山照片）',author:'拍攝者待確認',url:'',license:'待確認',keyword:'澎湖 蛇頭山 照片 Penghu Snakehead Mountain',status:'pending'},
+ '22-1':{name:'荷蘭國家檔案館（Vel.1127）',author:'淡水與附近村社暨雞籠島略圖, 1654',url:'',license:'原作公有領域，此掃描檔直接取得來源未查得',keyword:'淡水與其附近村社暨雞籠島略圖 1654 Vel.1127 荷蘭國家檔案館',status:'checked',apa:"Dutch National Archives. (1654). Tamsui and nearby villages with Keelung Island [Map, Vel.1127]."},
+ '23-1':{name:'荷蘭國家檔案館',author:'Johannes Vingboons, 福爾摩沙島與澎湖群島圖, 約1640',url:'https://commons.wikimedia.org/wiki/File:1640_Map_of_Formosa-Taiwan_by_Dutch_%E8%8D%B7%E8%98%AD%E4%BA%BA%E6%89%80%E7%B9%AA%E7%A6%8F%E7%88%BE%E6%B91%A9%E6%B2%99-%E8%87%BA%E7%81%A3.jpg',license:'原作公有領域，2016年翻拍照片權利待確認',keyword:'Johannes Vingboons 1640 Map of Formosa Taiwan Wikimedia',status:'checked',apa:"Vingboons, J. (ca. 1640). Map of Formosa and the Pescadores Islands [Map]. Dutch National Archives. https://commons.wikimedia.org/wiki/File:1640_Map_of_Formosa-Taiwan_by_Dutch_%E8%8D%B7%E8%98%AD%E4%BA%BA%E6%89%80%E7%B9%AA%E7%A6%8F%E7%88%BE%E6%B91%A9%E6%B2%99-%E8%87%BA%E7%81%A3.jpg"},
+ '24-1':{name:'熱蘭遮城博物館',author:'Johannes Vingboons依David de Solemne原圖, 1635',url:'https://zeelandia.museum.ncku.edu.tw/en/navigation/select-year',license:'原作公有領域，2016年翻拍照片權利待確認',keyword:'Vingboons David de Solemne 1635 Zeelandia governor house warehouse',status:'checked',apa:"Vingboons, J. (1635). Governor's house and warehouses at Fort Zeelandia [Illustration]. Zeelandia Museum. https://zeelandia.museum.ncku.edu.tw/en/navigation/select-year"},
+ '25-1':{name:'待確認（淡水紅毛城團體合照）',author:'拍攝者待確認，含未成年學童正臉，公開前需授權與同意',url:'',license:'待確認',keyword:'淡水 紅毛城 團體合照',status:'pending'},
+ '26-1':{name:'Pieter van der Aa',author:'中國近海島嶼圖標題飾框局部, 1714，鄭芝龍與鄭成功',url:'https://www.helmink.com/antique-map/19726/van-der-aa-map-of-amoy-and-quemoy-1714-iles-aux-environs-de-la-chine-ou-se-tenoient-autrafois-les-fameux-pirates-yquen-et-koxinga-suivant-les-memoires-d-un-fidele-voyageur',license:'原作公有領域，此數位檔掃描來源未核對',keyword:'Pieter van der Aa 1714 Yquen Koxinga Amoy Quemoy map',status:'checked',apa:"Aa, P. van der. (1714). Îles aux environs de la Chine [Map detail]."},
+ '27-1':{name:'待確認（清代台灣正口對渡航線示意）',author:'底圖與紅線繪製者待確認',url:'',license:'待確認',keyword:'清代 台灣 正口 對渡 航線圖',status:'pending'},
+ '29-1':{name:'待確認（海灘夕陽照片）',author:'拍攝者與地點待確認',url:'',license:'待確認',keyword:'海灘 夕陽 thanks 簡報 背景',status:'pending'}
+};
+function findCandidate(page,idx,sl){
+ let known=KNOWN_SOURCES[page+'-'+idx];
+ if(known)return {...known};
+ let kw=(sl.elements.filter(e=>e.type=='text').sort((a,b)=>b.size-a.size)[0]?.text||'').split('\n')[0].slice(0,60);
+ return {name:'待確認',author:'',url:'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(kw),
+  license:'待確認',keyword:kw,status:'pending',note:'搜尋候選，非原始出處'};
+}
+function applyCandidate(im,cand,force){
+ if(!cand)return;
+ if(force||!im.srcName)im.srcName=cand.name;
+ if(force||!im.author)im.author=cand.author;
+ if(force||!im.url)im.url=cand.url;
+ if(force||!im.license)im.license=cand.license;
+ im.candidate=cand;im.keyword=cand.keyword;im.apa=cand.apa||'';
+ im.source=sourceText(im).replace(/^圖片來源：/,'');
+}
+function batchApplyCandidates(){allImages().forEach(({im,page},i)=>{});
+ slides.forEach((sl,si)=>{let n=0;sl.elements.filter(e=>e.type=='image').forEach(im=>{n++;applyCandidate(im,findCandidate(si+1,n,sl),true)})});
+ render()}
+function confirmCheckedCandidates(){allImages().forEach(({im})=>{if(im.candidate&&im.candidate.status=='checked')im.confirmed=true});render()}
+
+// ---- layout engine: same rules as the hand-fixed third version ----
+function fitBox(im,x,y,w,h){let ar=(im.w||w)/(im.h||h);let nw=w,nh=w/ar;if(nh>h){nh=h;nw=h*ar}
+ im.x=x+(w-nw)/2;im.y=y+(h-nh)/2;im.w=nw;im.h=nh}
+function textLines(sl){ // split body shapes into lines, keep every word
+ let out=[];sl.elements.filter(e=>e.type=='text').forEach(e=>{
+  e.text.split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>out.push({...e,text:t}))});
+ return out}
+function distribute(lines,x,y,w,h,size,color,bold){
+ if(!lines.length)return [];
+ let step=Math.min(h/lines.length,16),start=y+(h-step*lines.length)/2;
+ return lines.map((l,i)=>({...l,x:x,y:start+i*step,w:w,h:Math.max(step,4),size:size,color:color||l.color||'#1c2b29',bold:!!bold,lineSpacing:1.35}))}
+function layoutSlide(sl,i){
+ let kind=slideKind(sl,i);sl.kind=kind;
+ let imgs=sl.elements.filter(e=>e.type=='image'&&!e.isBg);
+ let lines=textLines(sl);
+ let pageno=lines.find(l=>l.text.trim()==String(i+1));lines=lines.filter(l=>l!==pageno);
+ let title=lines[0];
+ let rest=lines.filter(l=>l!==title);
+ let els=[];
+ if(kind=='cover'){
+  // text in the right white area, never over the LOGO / green arrow on the left
+  if(title)els.push({...title,x:38,y:13,w:58,h:26,size:40,bold:true,color:'#0b4f4a',lineSpacing:1.2});
+  els.push(...distribute(rest,38,44,56,20,24,'#1c2b29',false));
+ }else if(kind=='catalog'){
+  let head=lines.find(l=>/field of maritime|目錄|contents/i.test(l.text))||title;
+  let list=lines.filter(l=>l!==head);
+  if(head)els.push({...head,x:3,y:36,w:31,h:28,size:30,bold:true,color:'#ffffff',lineSpacing:1.25});
+  els.push(...distribute(list,47,13,50,74,21,'#1c2b29',false));
+ }else if(kind=='image'){
+  let hasText=lines.length>0;
+  let areaW=hasText?52:60;
+  if(imgs.length==1)fitBox(imgs[0],4,7,areaW,76);
+  else{let cols=2,rows=Math.ceil(imgs.length/cols);
+   imgs.forEach((im,j)=>fitBox(im,4+(j%cols)*(areaW/cols),7+Math.floor(j/cols)*(76/rows),areaW/cols-2,76/rows-3))}
+  els.push(...imgs);
+  if(hasText){
+   if(title)els.push({...title,x:60,y:8,w:37,h:18,size:30,bold:true,color:'#1c2b29',lineSpacing:1.2});
+   // body in right column, ends above the teacher zone
+   let top=title?30:10,bottom=Math.min(64,teacher.y-3);
+   els.push(...distribute(rest,60,top,37,Math.max(10,bottom-top),20,'#1c2b29',false));
+  }
+ }else{ // pure text: distribute over the whole slide, never one lump at the top
+  if(title)els.push({...title,x:7,y:8,w:86,h:15,size:36,bold:true,color:'#1c2b29',lineSpacing:1.2});
+  let w=teacher.x-12; // keep clear of teacher zone on the right
+  els.push(...distribute(rest,7,27,Math.max(40,w),62,22,'#1c2b29',false));
+ }
+ if(pageno)els.push({...pageno,x:3,y:93,w:8,h:5,size:12,color:'#5a716c',bold:false});
+ sl.elements=els;
+}
 function aiOrganize(){
  if(!decks.first){alert('先上傳第一版原始檔');return}
  if(!decks.second){alert('先上傳第二版範例改版');return}
  applyExampleBackgrounds();
- slides.forEach(sl=>{
-  sl.elements=sl.elements.filter(e=>!e.isBg);
-  let texts=sl.elements.filter(e=>e.type=='text'),imgs=sl.elements.filter(e=>e.type=='image');
-  texts.sort((a,b)=>(b.size-a.size)||(a.y-b.y));
-  imgs.forEach(im=>{if(im.source===undefined)im.source='';if(im.confirmed===undefined)im.confirmed=false});
-  let title=texts[0],body=texts.slice(1);
-  if(imgs.length&&texts.length){
-   // example style: image left, title/body right, teacher bottom-right stays clear
-   let iw=34,ih=Math.min(64,iw*0.9);
-   imgs.forEach((im,i)=>{let k=Math.min(iw/im.w,ih/im.h);im.w*=k;im.h*=k;
-     im.x=4+(i%2)*(iw+2);im.y=16+Math.floor(i/2)*(ih+4);avoidTeacher(im)});
-   if(title){title.x=42;title.y=6;title.w=54;title.h=12}
-   body.forEach((t,i)=>{t.x=42;t.y=21+i*13;t.w=54;t.h=12;avoidTeacher(t)});
-  }else if(imgs.length){
-   imgs.forEach((im,i)=>{let k=Math.min(1,40/im.w,52/im.h);im.w*=k;im.h*=k;
-     im.x=5+(i%2)*44;im.y=8+Math.floor(i/2)*40;avoidTeacher(im)});
-  }else{
-   if(title){title.x=6;title.y=7;title.w=88;title.h=13}
-   body.forEach((t,i)=>{t.x=6;t.y=24+i*12;t.w=(24+i*12>teacher.y-14)?58:88;t.h=11;avoidTeacher(t)});
-  }
-  sl.elements.forEach(avoidTeacher);
+ slides.forEach((sl,i)=>{
+  layoutSlide(sl,i);
+  let n=0;sl.elements.filter(e=>e.type=='image').forEach(im=>{n++;
+   if(im.confirmed===undefined)im.confirmed=false;
+   applyCandidate(im,findCandidate(i+1,n,sl),false)});
  });
  organized=true;tab='圖源確認';
- $('#status').textContent='AI整理完成，請逐張確認圖源';
+ $('#status').textContent='AI整理完成，圖源候選已先填好，請確認或改錯的';
  render();
 }
 function allImages(){let out=[];slides.forEach((sl,i)=>sl.elements.filter(e=>e.type=='image').forEach(im=>out.push({im,page:i+1})));return out}
@@ -271,18 +386,23 @@ function renderStage(){let cb=currentBg();$('#bg').src=cb||'';$('#bg').style.dis
     if(resize){let nx=Math.min(Math.max(0,o.x+dx),o.x+o.w-12),ny=Math.min(Math.max(0,o.y+dy),o.y+o.h-12);
      teacher.w=o.x+o.w-nx;teacher.h=o.y+o.h-ny;teacher.x=nx;teacher.y=ny}
     else{teacher.x=Math.min(Math.max(0,o.x+dx),100-teacher.w);teacher.y=Math.min(Math.max(0,o.y+dy),100-teacher.h)}
-    slides.forEach(sl=>sl.elements.forEach(avoidTeacher));renderStage();renderPanel()};
+    if(organized)slides.forEach((sl,i)=>layoutSlide(sl,i));renderStage();renderPanel()};
    let up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);render()};
    addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
  let box=$('#els');box.innerHTML='';let s=slides[cur];if(!s)return;
  s.elements.forEach(e=>{let d=document.createElement('div');d.className='el'+(e===sel?' sel':'')+(hitsTeacher(e)?' bad':'');
   Object.assign(d.style,{left:e.x+'%',top:e.y+'%',width:e.w+'%',height:e.h+'%',zIndex:e.type=='image'?2:3});
-  if(e.type=='image'){let im=document.createElement('img');im.src=e.data;d.append(im);let st=sourceText(e);if(st){let p=el('div',st);p.className='src';d.append(p)}}
-  else{d.textContent=e.text;d.style.fontSize=(e.size*0.62)+'px';d.style.color=e.color;d.style.fontWeight=e.bold?'700':'400';d.style.fontFamily='"'+font+'",sans-serif'}
+  if(e.type=='image'){let im=document.createElement('img');im.src=e.data;d.append(im)}
+  else{d.textContent=e.text;d.style.fontSize=(e.size*0.104)+'cqw';d.style.lineHeight=e.lineSpacing||1.35;d.style.color=e.color;d.style.fontWeight=e.bold?'700':'400';d.style.fontFamily='"'+font+'",sans-serif'}
   d.onpointerdown=ev=>{sel=e;let sx=ev.clientX,sy=ev.clientY,ox=e.x,oy=e.y,r=$('#stage').getBoundingClientRect();
    let mv=m=>{e.x=ox+(m.clientX-sx)/r.width*100;e.y=oy+(m.clientY-sy)/r.height*100;avoidTeacher(e);renderStage();renderPanel()};
    let up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);render()};
-   addEventListener('pointermove',mv);addEventListener('pointerup',up)};box.append(d)})}
+   addEventListener('pointermove',mv);addEventListener('pointerup',up)};box.append(d)});
+ s.elements.filter(e=>e.type=='image').forEach(e=>{let st=sourceText(e);if(!st)return;
+  let p=el('div',st);p.className='srcbox';
+  let sy=e.y+e.h+1;if(sy>90)sy=Math.max(2,e.y-7);
+  Object.assign(p.style,{left:e.x+'%',top:sy+'%',width:Math.max(e.w,30)+'%',fontSize:(11*0.104)+'cqw'});
+  box.append(p)})}
 function teacherControls(p){
  p.append(el('h3','老師區'));
  let td=el('p','後置放老師的區域，可拖曳虛線框或拉角調整，內容會自動避開');td.className='desc';p.append(td);
@@ -290,13 +410,13 @@ function teacherControls(p){
  let row=el('div');row.style.cssText='display:flex;gap:6px;align-items:center';
  let w=el('input');w.type='range';w.min=12;w.max=60;w.value=teacher.w;w.style.flex='1';
  let wn=el('input');wn.type='number';wn.min=12;wn.max=60;wn.value=Math.round(teacher.w);wn.style.width='64px';
- let setW=v=>{v=Math.min(60,Math.max(12,+v||32));teacher.x=Math.max(0,teacher.x+teacher.w-v);teacher.w=v;slides.forEach(sl=>sl.elements.forEach(avoidTeacher));renderStage();renderPanel()};
+ let setW=v=>{v=Math.min(60,Math.max(12,+v||32));teacher.x=Math.max(0,teacher.x+teacher.w-v);teacher.w=v;if(organized)slides.forEach((sl,i)=>layoutSlide(sl,i));renderStage();renderPanel()};
  w.oninput=()=>setW(w.value);wn.onchange=()=>setW(wn.value);row.append(w,wn);p.append(row);
  p.append(el('label','老師區高'));
  let row2=el('div');row2.style.cssText='display:flex;gap:6px;align-items:center';
  let h=el('input');h.type='range';h.min=12;h.max=60;h.value=teacher.h;h.style.flex='1';
  let hn=el('input');hn.type='number';hn.min=12;hn.max=60;hn.value=Math.round(teacher.h);hn.style.width='64px';
- let setH=v=>{v=Math.min(60,Math.max(12,+v||32));teacher.y=Math.max(0,teacher.y+teacher.h-v);teacher.h=v;slides.forEach(sl=>sl.elements.forEach(avoidTeacher));renderStage();renderPanel()};
+ let setH=v=>{v=Math.min(60,Math.max(12,+v||32));teacher.y=Math.max(0,teacher.y+teacher.h-v);teacher.h=v;if(organized)slides.forEach((sl,i)=>layoutSlide(sl,i));renderStage();renderPanel()};
  h.oninput=()=>setH(h.value);hn.onchange=()=>setH(hn.value);row2.append(h,hn);p.append(row2);
  let bad=badCount();p.append(el('div',bad?('侵入老師區：'+bad+'個'):'老師區：空白'));
  p.append(el('hr'))}
@@ -304,32 +424,37 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
 
  if(tab=='圖源確認'){
   p.append(el('h3','圖源確認'));
-  let d=el('p','逐張確認來源，全部確認後下載第三版');d.className='desc';p.append(d);
+  let d=el('p','AI已先找候選並填好，你只確認或改錯的，不用逐張貼，找不到的可用Google智慧鏡頭反查（會下載單張圖，拖進Lens以圖搜圖）');d.className='desc';p.append(d);
+  let brow=el('div');brow.className='rowbtns';
+  brow.append(el('button','批次套用全部候選',batchApplyCandidates),
+              el('button','一鍵確認已核對候選',confirmCheckedCandidates));
+  p.append(brow);
   let list=allImages();
   if(!list.length){let e=el('div','沒有圖片\\n確認完成，可下載第三版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
   list.forEach(({im,page})=>{
    let box=el('div');box.style.cssText='border-top:1px solid #dde6e3;padding:12px 0';
    let filled=!!sourceText(im);
-   let head=el('div','第'+page+'頁・'+(im.confirmed?'已確認':(filled?'待確認':'待填來源')));
+   let head=el('div','第'+page+'頁・'+(im.confirmed?'已確認':(im.candidate?(im.candidate.status=='checked'?'已核對候選，待你確認':'候選待確認'):(filled?'待確認':'待填來源'))));
    head.style.cssText='font-size:13px;font-weight:700;color:'+(im.confirmed?'#0b6b5e':'#a93226');
    let thumb=document.createElement('img');thumb.src=im.data;thumb.alt='第'+page+'頁圖片，點圖放大';
    thumb.title='點圖放大';
    thumb.style.cssText='width:100%;max-height:150px;object-fit:contain;background:#f2f5f4;border:1px solid #dde6e3;margin:6px 0;cursor:zoom-in';
    thumb.onclick=()=>openZoom(im,page);
-   let kw=slideKeyword(page);
+   let kw=im.keyword||slideKeyword(page);
    let tools=el('div');tools.className='rowbtns';tools.style.marginTop='2px';
    let copyBtn=el('button','複製搜尋關鍵字',()=>copyText(kw,copyBtn));
    tools.append(
      el('button','點圖放大',()=>openZoom(im,page)),
      el('button','下載單張圖片',()=>downloadImage(im,page)),
      copyBtn,
-     el('button','開啟圖片搜尋',()=>window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(kw),'_blank')));
+     el('button','開啟圖片搜尋',()=>window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(kw),'_blank')),
+     el('button','Google智慧鏡頭反查',()=>{downloadImage(im,page);window.open('https://lens.google.com/','_blank')}));
    let kwLine=el('p','搜尋關鍵字：'+(kw||'（本頁無標題）'));kwLine.className='desc';
    box.append(head,thumb,tools,kwLine);
    [['srcName','來源','例：National Maritime Museum'],['author','作者','作者或機構'],['url','網址','貼上來源網址'],['license','授權','例：公有領域／CC BY']].forEach(([key,label,ph])=>{
      box.append(el('label',label));
      let inp=el('input');inp.type='text';inp.value=im[key]||'';inp.placeholder=ph;
-     inp.oninput=()=>{im[key]=inp.value;im.source=sourceText(im).replace(/^圖片來源：/,'');renderStage()};
+     inp.oninput=()=>{im[key]=inp.value;im.apa='';im.source=sourceText(im).replace(/^圖片來源：/,'');renderStage()};
      inp.onchange=()=>renderPanel();
      box.append(inp);
    });
@@ -380,7 +505,6 @@ async function exportPptx(){
  let left=unconfirmedCount();
  if(left){tab='圖源確認';render();alert('還有'+left+'張圖源待確認，確認後再下載第三版');return}
  let pptx=new PptxGenJS();pptx.defineLayout({name:'W',width:13.333,height:7.5});pptx.layout='W';
- slides.forEach(s=>s.elements.forEach(avoidTeacher));
  for(let s of slides){let sl=pptx.addSlide();
   let sb=s.bgData||bgData;if(sb)sl.background={data:sb};
   if(bgFade>0)sl.addShape('rect',{x:0,y:0,w:13.333,h:7.5,fill:{color:'FFFFFF',transparency:100-bgFade*100},line:{type:'none'}});
@@ -388,9 +512,9 @@ async function exportPptx(){
    if(e.type=='image'){sl.addImage({data:e.data,x,y,w,h});
    let st=sourceText(e);
    if(st){let sy=y+h;let srcBox={x:e.x,y:(sy/7.5*100),w:e.w,h:4};
-    if(hitsTeacher(srcBox))sy=Math.max(0,y-.28);
-    sl.addText(st,{x,y:sy,w,h:.25,fontFace:font,fontSize:9,color:'333333'})}}
-   else sl.addText(e.text,{x,y,w,h,fontFace:font,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),valign:'top',margin:0})}
+    if(sy>6.9)sy=Math.max(0,y-.45);
+    sl.addText(st,{x,y:sy,w:Math.max(w,4),h:.42,fontFace:font,fontSize:11,color:'333333',lineSpacingMultiple:1.3})}}
+   else sl.addText(e.text,{x,y,w,h,fontFace:font,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),valign:'top',margin:0,lineSpacingMultiple:e.lineSpacing||1.35})}
   if(s.notes)sl.addNotes(s.notes)}
  await pptx.writeFile({fileName:'第三版.pptx'});$('#status').textContent='已下載第三版PPTX'}
 render();
