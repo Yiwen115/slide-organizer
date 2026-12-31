@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>簡報整理｜原始檔內容照範例版面</title><style>
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-body{font-family:Calibri,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#1c2b29;background:#edf2f1;font-size:15px;line-height:1.5}
+body{font-family:"Times New Roman","Microsoft JhengHei","PingFang TC","Noto Sans TC",serif;color:#1c2b29;background:#edf2f1;font-size:15px;line-height:1.5}
 button,select,input{font:inherit;color:#1c2b29}
 button{cursor:pointer;background:#fff;border:1px solid #b9c8c4;border-radius:3px;padding:7px 14px}
 button:hover{border-color:#0b6b5e;color:#0b4f4a}
@@ -71,7 +71,7 @@ footer #status{color:#0b4f4a;font-weight:700}
 @media(max-width:900px){main{display:block}.brand{flex-wrap:wrap}.brand .decks{margin-left:0;text-align:left}#thumbs{display:flex;gap:8px;overflow-x:auto}.thumb{flex:0 0 110px;margin:0}aside{border-left:0;border-top:1px solid #cfdad7}#guide{width:100%}}
 </style></head><body>
 <header>
-<div class="brand"><h1>簡報整理</h1><p>上傳原始檔與範例改版，按AI整理自動排版，最後確認圖源下載第三版，中文微軟正黑體、英文Calibri</p>
+<div class="brand"><h1>簡報整理</h1><p>上傳原始檔與範例改版，按AI整理自動排版，最後確認圖源下載第三版，中文微軟正黑體、英文Times New Roman</p>
 <div class="decks" id="decks">第一版原始檔：<b>未上傳</b>　第二版範例改版：<b>未上傳</b></div></div>
 <div class="tabs" id="tabs"><button>檔案</button><button>常用</button><button>排版</button><button>圖源確認</button><button>檢查</button><button>匯出</button></div>
 <div class="bar" id="bar"><button class="primary">上傳第一版原始檔</button><button class="primary">上傳第二版範例改版</button><span class="hint">上傳兩份後按AI整理</span></div>
@@ -83,7 +83,7 @@ footer #status{color:#0b4f4a;font-weight:700}
 <div id="guide"><h2>開始整理簡報</h2><p class="sub">三步完成，內容不刪改，版面照範例</p>
 <div class="step"><span class="no">1</span><div><h3>上傳第一版原始檔</h3><p>文字、圖片與備註全部保留</p><button class="primary" onclick="pick('.pptx','first')">上傳第一版原始檔</button></div></div>
 <div class="step"><span class="no">2</span><div><h3>上傳第二版範例改版</h3><p>版面照範例，背景從第二版裡面挑，目錄頁用目錄背景</p><button class="primary" onclick="pick('.pptx','second')">上傳第二版範例改版</button></div></div>
-<div class="step"><span class="no">3</span><div><h3>按AI整理，確認圖源，下載第三版</h3><p>自動排版、挑背景、縮小圖片並避開老師區，老師區也可自己拖曳調整，LOGO可一鍵去除也可還原</p><button class="primary" onclick="aiOrganize()">AI整理</button> <button onclick="toggleLogo()" id="guideLogoBtn">一鍵去除LOGO</button></div></div>
+<div class="step"><span class="no">3</span><div><h3>按AI整理，確認圖源，下載第三版</h3><p>自動排版、挑背景、縮小圖片並避開老師區，老師區也可自己拖曳調整，滿版可逐頁或整份自己決定，LOGO可一鍵去除也可還原，下載可選PPTX或ZIP包</p><button class="primary" onclick="aiOrganize()">AI整理</button> <button onclick="toggleLogo()" id="guideLogoBtn">一鍵去除LOGO</button></div></div>
 </div>
 <div id="els"></div><div id="teacher"><span class="tlabel">老師區</span><span class="thandle"></span></div></div></section>
 <aside><div class="colhead"><h2>屬性</h2><p>老師區、背景與選取內容都在這裡調整</p></div><div id="panel"></div></aside>
@@ -94,32 +94,36 @@ footer #status{color:#0b4f4a;font-weight:700}
 <script src="lib/pptxgen.bundle.js"></script>
 <script>
 const $=s=>document.querySelector(s),EMU=914400;
-let decks={first:null,second:null},deckNames={first:'',second:''},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={x:68,y:68,w:32,h:32},fontZh='Microsoft JhengHei',fontEn='Calibri',logoRemoved=false,pickTarget='',pickedBg='',organized=false;
+let decks={first:null,second:null},deckNames={first:'',second:''},slides=[],cur=0,sel=null,tab='檔案',bgData='',bgFade=0,teacher={x:68,y:68,w:32,h:32},fontZh='Microsoft JhengHei',fontEn='Times New Roman',logoRemoved=false,pickTarget='',pickedBg='',organized=false;
 // 免費 AI 後端（Cloudflare Workers AI）：只存後端網址，沒有金鑰；沒設定或失敗就用本機整理
 let aiBackend=(new URLSearchParams(location.search).get('ai')||localStorage.getItem('slideAiBackend')||'').replace(/\/$/,'');
-const SUBTITLE_TOP=90; // 每頁最下面留一行字幕區，內容不侵入 y>=90
+const SUBTITLE_TOP=86; // 她定版：內容與圖源在 y<86 結束，下面整條留字幕，老師區在右下
 const tabs=['檔案','常用','排版','圖源確認','檢查','匯出'];
 function el(tag,txt,fn){let e=document.createElement(tag);e.textContent=txt||'';if(fn)e.onclick=fn;return e}
 
 const logoCache=new Map();
 function fontStack(){return '"'+fontEn+'","'+fontZh+'","PingFang TC","Noto Sans TC",sans-serif'}
 function isCjk(ch){return /[㐀-鿿豈-﫿　-〿＀-￯]/.test(ch)}
-function fontRuns(text,base){ // Chinese in JhengHei, English/numbers unified in Calibri (cover included, no serif exception)
+function fontRuns(text,base){ // Chinese in JhengHei, English/numbers unified in Times New Roman (cover included, no serif exception)
  let runs=[],cur='',curCjk=null;
  for(let ch of String(text)){let c=isCjk(ch);
   if(curCjk===null||c===curCjk||/\s/.test(ch)){cur+=ch;if(!/\s/.test(ch))curCjk=c}
   else{runs.push({text:cur,options:{...base,fontFace:curCjk?fontZh:fontEn}});cur=ch;curCjk=c}}
  if(cur)runs.push({text:cur,options:{...base,fontFace:curCjk?fontZh:fontEn}});
  return runs.length?runs:[{text:'',options:{...base,fontFace:fontEn}}]}
-// ---- one-click LOGO removal: paint over the LOGO baked into each background, restore anytime ----
+// ---- one-click LOGO removal (clone fill, same as the approved PPTX backgrounds):
+// expand the mask well past the LOGO so no ghost edge survives, clone the clean
+// texture from just below the LOGO area, then match the local gradient with a
+// smooth colour correction sampled at the mask boundary. Pixels outside the
+// mask are never touched; restore anytime. ----
 async function removeLogoData(data){
  if(!data)return data;
  if(logoCache.has(data))return logoCache.get(data);
  let out=data;
  try{
   let img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=data});
-  let W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;
-  let ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  let sc=Math.min(1,1920/img.width),W=Math.round(img.width*sc),H=Math.round(img.height*sc),c=document.createElement('canvas');c.width=W;c.height=H;
+  let ctx=c.getContext('2d');ctx.drawImage(img,0,0,W,H);
   let px=ctx.getImageData(0,0,W,H),d=px.data;
   // find the orange book of the A.E.S.F. LOGO in the left part of the background
   let minY=1e9,maxY=-1,count=0;
@@ -129,25 +133,58 @@ async function removeLogoData(data){
    let cy=(minY+maxY)/2/H;
    let pi=(Math.floor(H*0.10)*W+Math.floor(W*0.18))*4;
    let probe=(d[pi]+d[pi+1]+d[pi+2])/3;
-   let x0,x1,y0,y1;
-   if(cy>0.25){x0=W*0.135;x1=W*0.285;y0=H*0.29;y1=H*0.575}        // cover: LOGO mid-left
-   else if(probe>220){x0=0;x1=W*0.118;y0=0;y1=H*0.265}            // content: LOGO icon only, top-left
-   else{x0=0;x1=W*0.29;y0=0;y1=H*0.265}                           // cover: LOGO + 智慧大未來 text
-   x0=Math.floor(x0);x1=Math.floor(x1);y0=Math.floor(y0);y1=Math.floor(y1);
-   let src=new Uint8ClampedArray(d);
-   let at=(x,y)=>{x=Math.min(W-1,Math.max(0,x));y=Math.min(H-1,Math.max(0,y));let i=(y*W+x)*4;return[src[i],src[i+1],src[i+2]]};
-   for(let y=y0;y<y1;y++){let v=(y-y0)/Math.max(1,y1-y0-1);
-    let L=at(x0-2,y),R=at(x1+2,y);
-    for(let x=x0;x<x1;x++){let u=(x-x0)/Math.max(1,x1-x0-1);
-     let T=at(x,y0-2),B=at(x,y1+2),i=(y*W+x)*4;
-     for(let k=0;k<3;k++){
-      let corner=(1-u)*(1-v)*at(x0-2,y0-2)[k]+u*(1-v)*at(x1+2,y0-2)[k]+(1-u)*v*at(x0-2,y1+2)[k]+u*v*at(x1+2,y1+2)[k];
-      d[i+k]=Math.min(255,Math.max(0,(1-u)*L[k]+u*R[k]+(1-v)*T[k]+v*B[k]-corner))}}}
-   // soften seams with two light blur passes over the patched region
-   for(let pass=0;pass<2;pass++){let s2=new Uint8ClampedArray(d);
-    for(let y=Math.max(1,y0);y<Math.min(H-1,y1);y++)for(let x=Math.max(1,x0);x<Math.min(W-1,x1);x++){
-     let i=(y*W+x)*4;
-     for(let k=0;k<3;k++)d[i+k]=(s2[i+k]*2+s2[i-4+k]+s2[i+4+k]+s2[i-W*4+k]+s2[i+W*4+k])/6}}
+   // polygon expanded past the LOGO into clean background (a tight mask leaves a ghost)
+   let pts;
+   if(cy>0.25)pts=[[.12,.22],[.315,.22],[.325,.40],[.315,.60],[.125,.60],[.115,.42]];     // cover: LOGO mid-left
+   else if(probe>220)pts=[[0,0],[.13,0],[.13,.15],[.115,.255],[.04,.27],[0,.25]];          // content: icon top-left
+   else pts=[[0,0],[.325,0],[.325,.225],[.21,.27],[0,.27]];                               // LOGO + text top-left
+   let mc=document.createElement('canvas');mc.width=W;mc.height=H;
+   let mx=mc.getContext('2d');mx.beginPath();
+   pts.forEach((q,i)=>i?mx.lineTo(q[0]*W,q[1]*H):mx.moveTo(q[0]*W,q[1]*H));mx.closePath();mx.fill();
+   let md=mx.getImageData(0,0,W,H).data;
+   let x0=W,x1=0,y0=H,y1=0;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(md[(y*W+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+   // harmonic diffusion from the polygon edge inward: gradient and geometry continue naturally
+   let bw=x1-x0+1,bh=y1-y0+1;
+   let mask=new Uint8Array(bw*bh),buf=new Float32Array(bw*bh*3);
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){
+    let i=((y+y0)*W+(x+x0))*4,j=y*bw+x;
+    mask[j]=md[i+3]>0?1:0;buf[j*3]=d[i];buf[j*3+1]=d[i+1];buf[j*3+2]=d[i+2]}
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let j=y*bw+x;if(!mask[j])continue;
+    // seed from nearest edge row/col average so diffusion converges fast
+    buf[j*3]=buf[j*3+1]=buf[j*3+2]=0}
+   let seed=[0,0,0],sn=0;
+   for(let j=0;j<bw*bh;j++)if(!mask[j]){seed[0]+=buf[j*3];seed[1]+=buf[j*3+1];seed[2]+=buf[j*3+2];sn++}
+   for(let j=0;j<bw*bh;j++)if(mask[j])for(let k=0;k<3;k++)buf[j*3+k]=seed[k]/Math.max(1,sn);
+   for(let it=0;it<900;it++){
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let j=y*bw+x;if(!mask[j])continue;
+     let l=x>0?j-1:j,r=x<bw-1?j+1:j,u=y>0?j-bw:j,dn=y<bh-1?j+bw:j;
+     for(let k=0;k<3;k++)buf[j*3+k]=(buf[l*3+k]+buf[r*3+k]+buf[u*3+k]+buf[dn*3+k])/4}}
+   // clone fill: graft the high-frequency texture (hexagon lines, grain) cloned
+   // from the clean strip just below the mask onto the diffused gradient, so the
+   // pattern continues instead of a smooth erased patch. Feather by distance
+   // from the mask edge so the graft has no seam.
+   let dist=new Float32Array(bw*bh).fill(1e9),q=[];
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let j=y*bw+x;
+    if(mask[j]&&(x==0||y==0||x==bw-1||y==bh-1||!mask[j-1]||!mask[j+1]||!mask[j-bw]||!mask[j+bw])){dist[j]=0;q.push(j)}}
+   for(let s=0;s<q.length;s++){let j=q[s],x=j%bw,y=(j/bw)|0;
+    for(let n of[j-1,j+1,j-bw,j+bw]){if(n<0||n>=bw*bh||!mask[n])continue;
+     let nx=n%bw;if(Math.abs(nx-x)>1)continue;
+     if(dist[n]>dist[j]+1){dist[n]=dist[j]+1;q.push(n)}}}
+   let offY=bh+Math.round(H*0.02),feather=Math.max(6,Math.round(W*0.012));
+   let srcAt=(x,y)=>{let sx=Math.min(W-1,Math.max(0,x0+x)),sy=y0+y+offY;
+    if(sy>=H)sy=Math.max(0,y0+y-offY);let i=(sy*W+sx)*4;return[d[i],d[i+1],d[i+2]]};
+   // low-frequency of the clone source (box blur via downsampled grid)
+   let cell=24,gw=Math.ceil(bw/cell)+1,gh=Math.ceil(bh/cell)+1,grid=new Float32Array(gw*gh*3),gn=new Float32Array(gw*gh);
+   for(let y=0;y<bh;y+=3)for(let x=0;x<bw;x+=3){let s=srcAt(x,y),g=((y/cell)|0)*gw+((x/cell)|0);
+    for(let k=0;k<3;k++)grid[g*3+k]+=s[k];gn[g]++}
+   for(let g=0;g<gw*gh;g++)for(let k=0;k<3;k++)grid[g*3+k]/=Math.max(1,gn[g]);
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let j=y*bw+x;if(!mask[j])continue;
+    let s=srcAt(x,y),gx=Math.min(gw-1,(x/cell)|0),gy=Math.min(gh-1,(y/cell)|0),g=gy*gw+gx;
+    let w=Math.min(1,dist[j]/feather);
+    for(let k=0;k<3;k++)buf[j*3+k]+= (s[k]-grid[g*3+k])*w}
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){let j=y*bw+x;if(!mask[j])continue;
+    let i=((y+y0)*W+(x+x0))*4;for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,buf[j*3+k]))}
    ctx.putImageData(px,0,0);
    out=c.toDataURL('image/jpeg',0.9);
   }
@@ -228,9 +265,9 @@ async function parsePptx(file){
    let sizes=all(sp,'rPr').map(r=>r.getAttribute('sz')?+r.getAttribute('sz')/100:0).filter(Boolean);
    let szPt=sizes.length?Math.max(...sizes):24;
    let clr=first(sp,'srgbClr');
-   elements.push({type:'text',text:paras.join('\n'),x:off?+off.getAttribute('x')/EMU/W*100:5,y:off?+off.getAttribute('y')/EMU/H*100:5,w:ext?+ext.getAttribute('cx')/EMU/W*100:60,h:ext?+ext.getAttribute('cy')/EMU/H*100:20,size:Math.min(44,Math.max(12,szPt)),color:clr?'#'+clr.getAttribute('val'):'#111111',bold:all(sp,'rPr').some(r=>r.getAttribute('b')=='1')})}
+   elements.push({type:'text',text:paras.join('，'),x:off?+off.getAttribute('x')/EMU/W*100:5,y:off?+off.getAttribute('y')/EMU/H*100:5,w:ext?+ext.getAttribute('cx')/EMU/W*100:60,h:ext?+ext.getAttribute('cy')/EMU/H*100:20,size:Math.min(44,Math.max(12,szPt)),color:clr?'#'+clr.getAttribute('val'):'#111111',bold:all(sp,'rPr').some(r=>r.getAttribute('b')=='1')})}
   let notes='';let nid=Object.keys(rels2).find(k=>(rels2[k]||'').includes('notesSlides'));
-  if(nid){let np=norm(path,rels2[nid]);if(zip[np]){let nd=xml(zipText(zip,np));notes=all(nd,'t').map(t=>t.textContent).filter(t=>!/^\d+$/.test(t)).join('\n')}}
+  if(nid){let np=norm(path,rels2[nid]);if(zip[np]){let nd=xml(zipText(zip,np));notes=all(nd,'t').map(t=>t.textContent).filter(t=>!/^\d+$/.test(t)).join('，')}}
   let slideText=elements.filter(e=>e.type=='text').map(e=>e.text).join(' ');
   out.push({elements,notes,text:slideText,isCatalog:isCatalogText(slideText),layoutName:myLayout,bgData:'',pageBgs})}
  // dedupe backgrounds
@@ -301,7 +338,7 @@ function sourceText(im){
 function slideKeyword(page){
  let sl=slides[page-1];if(!sl)return '';
  let texts=sl.elements.filter(e=>e.type=='text').sort((a,b)=>b.size-a.size);
- return texts.length?texts[0].text.split('\n')[0].slice(0,60):'';
+ return texts.length?texts[0].text.split('，')[0].slice(0,60):'';
 }
 function openZoom(im,page){$('#zoomImg').src=im.data;$('#zoomCap').textContent='第'+page+'頁圖片';$('#zoom').style.display='flex'}
 function closeZoom(){$('#zoom').style.display='none'}
@@ -384,7 +421,7 @@ async function swapToAlt(im,alt,btn){
 function findCandidate(page,idx,sl){
  let known=KNOWN_SOURCES[page+'-'+idx];
  if(known)return {...known};
- let kw=(sl.elements.filter(e=>e.type=='text').sort((a,b)=>b.size-a.size)[0]?.text||'').split('\n')[0].slice(0,60);
+ let kw=(sl.elements.filter(e=>e.type=='text').sort((a,b)=>b.size-a.size)[0]?.text||'').split('，')[0].slice(0,60);
  return {name:'待確認',author:'',url:'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(kw),
   license:'待確認',keyword:kw,status:'pending',note:'搜尋候選，非原始出處'};
 }
@@ -407,15 +444,30 @@ function fitBox(im,x,y,w,h){let ar=(im.w||w)/(im.h||h);let nw=w,nh=w/ar;if(nh>h)
  im.x=x+(w-nw)/2;im.y=y+(h-nh)/2;im.w=nw;im.h=nh}
 function textLines(sl){ // split body shapes into lines, keep every word
  let out=[];sl.elements.filter(e=>e.type=='text').forEach(e=>{
-  e.text.split('\n').map(t=>t.trim()).filter(Boolean).forEach(t=>out.push({...e,text:t}))});
+  e.text.split('，').map(t=>t.trim()).filter(Boolean).forEach(t=>out.push({...e,text:t}))});
  return out}
 function distribute(lines,x,y,w,h,size,color,bold){
  if(!lines.length)return [];
- let step=Math.min(h/lines.length,16),start=y+(h-step*lines.length)/2;
+ let step=Math.min(h/Math.max(lines.length,1),15),start=y;
  return lines.map((l,i)=>({...l,x:x,y:start+i*step,w:w,h:Math.max(step,4),size:size,color:color||l.color||'#1c2b29',bold:!!bold,lineSpacing:1.35}))}
+function fullRect(y){ // 滿版可用區：鋪滿寬度，但底部字幕行(y>=86)與右下老師區仍留空
+ // 回傳不侵入老師區的最大矩形（全寬到老師區上緣，或到老師區左緣到底部字幕行，取面積大者）
+ let top=y||3,bottom=SUBTITLE_TOP-1;
+ let a={x:2,y:top,w:96,h:Math.max(10,Math.min(bottom,teacher.y-1)-top)};
+ let b={x:2,y:top,w:Math.max(20,teacher.x-3),h:bottom-top};
+ return (a.w*a.h>=b.w*b.h)?a:b}
+function setFullBleed(sl,val){if(!sl)return;sl.fullBleed=!!val;
+ if(organized)layoutSlide(sl,slides.indexOf(sl));render()}
+function setAllFullBleed(val){slides.forEach(sl=>sl.fullBleed=!!val);
+ if(organized)slides.forEach((sl,i)=>layoutSlide(sl,i));
+ $('#status').textContent=val?'整份已套用滿版（字幕行與老師區仍留空）':'整份已取消滿版，回到中間白區留白';render()}
 function layoutSlide(sl,i){
+ // 她2026-12-30定版規則（31頁實測）：封面目錄不亂改；非滿版內容只進中間白區 x14-80%，
+ // 不壓左右綠色斜邊圖案；一頁一件事、元素少、留白多；底部 y>=86% 整條留字幕
+ // 滿版由使用者逐頁或整份自己決定：鋪滿可用區，但字幕行與右下老師區仍留空
  let kind=slideKind(sl,i);sl.kind=kind;
- let ap=sl.aiParams||{}; // 後端 AI 排版參數（已夾範圍），沒有就用本機預設
+ let full=!!sl.fullBleed;
+ let ap=sl.aiParams||{};
  let titleSize=ap.titleSize||null,bodySize=ap.bodySize||null,imgScale=ap.imageScale||1;
  let imgs=sl.elements.filter(e=>e.type=='image'&&!e.isBg);
  let lines=textLines(sl);
@@ -423,34 +475,61 @@ function layoutSlide(sl,i){
  let title=lines[0];
  let rest=lines.filter(l=>l!==title);
  let els=[];
- if(kind=='cover'){
-  // text in the right white area, never over the LOGO / green arrow on the left
-  if(title)els.push({...title,x:38,y:13,w:58,h:26,size:titleSize||40,bold:true,color:'#111111',align:'center',lineSpacing:1.2});
-  els.push(...distribute(rest,38,44,56,20,bodySize||24,'#1c2b29',false).map(e=>({...e,align:'center'})));
- }else if(kind=='catalog'){
-  let head=lines.find(l=>/field of maritime|目錄|contents/i.test(l.text))||title;
-  let list=lines.filter(l=>l!==head);
-  if(head)els.push({...head,x:3,y:36,w:31,h:28,size:titleSize||30,bold:true,color:'#ffffff',lineSpacing:1.25});
-  els.push(...distribute(list,47,13,50,74,bodySize||21,'#1c2b29',false).map(e=>({...e,bullet:true})));
- }else if(kind=='image'){
-  let hasText=lines.length>0;
-  let areaW=(hasText?52:60)*imgScale,areaH=76*imgScale; // 圖片自然調整大小，不變形
-  if(imgs.length==1)fitBox(imgs[0],4,7,Math.min(areaW,hasText?54:66),Math.min(areaH,80));
+ if(kind=='cover'||kind=='catalog'){
+  // 封面、目錄照原檔位置字級不動，只去掉頁碼；使用者選滿版時才等比鋪滿可用區
+  els=sl.elements.filter(e=>!e.isBg&&!(e.type=='text'&&e.text.trim()==String(i+1)));
+  if(full&&els.length){let r=fullRect(2);
+   let x0=Math.min(...els.map(e=>e.x)),y0=Math.min(...els.map(e=>e.y));
+   let x1=Math.max(...els.map(e=>e.x+e.w)),y1=Math.max(...els.map(e=>e.y+e.h));
+   let k=Math.min(r.w/Math.max(1,x1-x0),r.h/Math.max(1,y1-y0));
+   let ox=r.x+(r.w-(x1-x0)*k)/2,oy=r.y+(r.h-(y1-y0)*k)/2;
+   els=els.map(e=>({...e,x:ox+(e.x-x0)*k,y:oy+(e.y-y0)*k,w:e.w*k,h:e.h*k}))}
+ }else if(kind=='image'&&rest.length==0){
+  // 單圖頁：標題在上置中34pt（可無標題），大圖置中白區，圖源10pt緊貼圖正下方同寬
+  let hasTitle=!!title;
+  if(full){
+   if(title)els.push({...title,x:2,y:3,w:96,h:9,size:titleSize||34,bold:true,color:'#14532d',align:'center',lineSpacing:1.2});
+   let r=fullRect(hasTitle?13:3); // 圖源還要貼圖下方，預留5%
+   if(imgs.length==1)fitBox(imgs[0],r.x,r.y,r.w,Math.max(10,r.h-5));
+   else{let cols=2,rows=Math.ceil(imgs.length/cols);
+    imgs.forEach((im,j)=>fitBox(im,r.x+(j%cols)*(r.w/cols),r.y+Math.floor(j/cols)*((r.h-5)/rows),r.w/cols-2,(r.h-5)/rows-2))}
+  }else{
+  if(title)els.push({...title,x:17.6,y:9,w:59,h:9,size:titleSize||34,bold:true,color:'#14532d',align:'center',lineSpacing:1.2});
+  let iy=hasTitle?20:7,ih=(hasTitle?55:68)*imgScale;
+  if(imgs.length==1)fitBox(imgs[0],16,iy,62,ih);
   else{let cols=2,rows=Math.ceil(imgs.length/cols);
-   imgs.forEach((im,j)=>fitBox(im,4+(j%cols)*(areaW/cols),7+Math.floor(j/cols)*(76/rows),areaW/cols-2,76/rows-3))}
-  els.push(...imgs);
-  if(hasText){
-   if(title)els.push({...title,x:60,y:8,w:37,h:18,size:titleSize||30,bold:true,color:'#1c2b29',lineSpacing:1.2});
-   // body in right column, ends above the teacher zone
-   let top=title?30:10,bottom=Math.min(64,teacher.y-3);
-   els.push(...distribute(rest,60,top,37,Math.max(10,bottom-top),bodySize||20,'#1c2b29',false));
+   imgs.forEach((im,j)=>fitBox(im,16+(j%cols)*32,iy+Math.floor(j/cols)*(ih/rows),30,ih/rows-2))}
   }
- }else{ // pure text: distribute over the whole slide, never one lump at the top
-  if(title)els.push({...title,x:7,y:8,w:86,h:15,size:titleSize||36,bold:true,color:'#1c2b29',lineSpacing:1.2});
-  let w=teacher.x-12; // keep clear of teacher zone on the right
-  els.push(...distribute(rest,7,27,Math.max(40,w),60,bodySize||22,'#1c2b29',false)); // 底部留一行字幕
+  els.push(...imgs);
+ }else if(kind=='image'){
+  let chars=rest.reduce((a,l)=>a+l.text.length,0);
+  if(full){ // 滿版圖文：圖鋪左半到字幕行上，標題內文右欄鋪到右緣、老師區上方結束
+   if(imgs.length==1)fitBox(imgs[0],2,3,Math.max(24,teacher.x-26),SUBTITLE_TOP-9);
+   else imgs.forEach((im,j)=>fitBox(im,2,3+j*((SUBTITLE_TOP-9)/imgs.length),Math.max(24,teacher.x-26),(SUBTITLE_TOP-9)/imgs.length-2));
+   els.push(...imgs);
+   let tx=Math.max(28,teacher.x-22);
+   if(title)els.push({...title,x:tx,y:5,w:98-tx,h:14,size:titleSize||36,bold:true,color:'#14532d',lineSpacing:1.2});
+   els.push(...distribute(rest,tx,22,98-tx,Math.max(14,teacher.y-24),bodySize||(chars>300?18:21),'#1c2b29',false));
+  }else{
+  // 圖文頁：圖在左（x12%起、高約68%），標題內文在右欄 x48-86%→收至80%前，圖源在右欄下方
+  if(imgs.length==1)fitBox(imgs[0],12,14,32*imgScale,68);
+  else imgs.forEach((im,j)=>fitBox(im,12,14+j*34,32,32));
+  els.push(...imgs);
+  if(title)els.push({...title,x:48,y:15,w:34,h:14,size:titleSize||34,bold:true,color:'#14532d',lineSpacing:1.2});
+  els.push(...distribute(rest,49,34,33,42,bodySize||(chars>300?18:21),'#1c2b29',false));
+  }
+ }else{ // 純文字頁：標題左上40pt，內文21pt（字多18pt）左對齊條列，下半留白
+  let chars=rest.reduce((a,l)=>a+l.text.length,0);
+  if(full){
+   if(title)els.push({...title,x:3,y:4,w:94,h:11,size:titleSize||40,bold:true,color:'#14532d',lineSpacing:1.2});
+   // 內文鋪滿寬度，落入老師區高度的列自動收窄到老師區左緣
+   els.push(...distribute(rest,3,20,94,SUBTITLE_TOP-22,bodySize||(chars>380?18:21),'#1c2b29',false)
+    .map(e=>({...e,bullet:true,w:(e.y+e.h>teacher.y)?Math.max(20,teacher.x-5):e.w})));
+  }else{
+  if(title)els.push({...title,x:17.6,y:8,w:59,h:11,size:titleSize||40,bold:true,color:'#14532d',lineSpacing:1.2});
+  els.push(...distribute(rest,18,26,57,52,bodySize||(chars>380?18:21),'#1c2b29',false).map(e=>({...e,bullet:true})));
+  }
  }
- if(pageno)els.push({...pageno,x:3,y:85,w:8,h:5,size:12,color:'#5a716c',bold:false}); // 頁碼避開底部字幕行
  sl.elements=els;
 }
 // ---- 免費 AI 後端串接：送頁面文字與圖片資訊（不送圖片檔案），回 JSON 排版參數 ----
@@ -523,20 +602,25 @@ function render(){renderTabs();let bar=$('#bar');bar.innerHTML='';
  $('#decks').innerHTML='第一版原始檔：<b>'+(deckNames.first||'未上傳')+'</b>　第二版範例改版：<b>'+(deckNames.second||'未上傳')+'</b>';
  if(tab=='檔案'){bar.append(primaryBtn('上傳第一版原始檔',()=>pick('.pptx','first')),primaryBtn('上傳第二版範例改版',()=>pick('.pptx','second')),primaryBtn('AI整理',aiOrganize),logoBtn(),hint('內容保留原始檔，版面與背景照第二版範例，LOGO不亂加亂改'))}
  if(tab=='常用'){let s=el('select');['Microsoft JhengHei','PMingLiU','DFKai-SB'].forEach(f=>{let o=el('option',f=='Microsoft JhengHei'?'中文：微軟正黑體':(f=='PMingLiU'?'中文：新細明體':'中文：標楷體'));o.value=f;s.append(o)});s.value=fontZh;s.onchange=()=>{fontZh=s.value;renderStage()};
-  let s2=el('select');['Calibri'].forEach(f=>{let o=el('option','英文：'+f);o.value=f;s2.append(o)});s2.value=fontEn;s2.onchange=()=>{fontEn=s2.value;renderStage()};
+  let s2=el('select');['Times New Roman'].forEach(f=>{let o=el('option','英文：'+f);o.value=f;s2.append(o)});s2.value=fontEn;s2.onchange=()=>{fontEn=s2.value;renderStage()};
   bar.append(s,s2,hint('中文微軟正黑體、英文不用微軟正黑體，匯出分別寫入PPTX'))}
- if(tab=='排版'){bar.append(primaryBtn('AI整理',aiOrganize),el('button','挑背景',()=>{tab='背景';render()}),logoBtn(),hint('稍微排版不擠不壓圖不切字，圖片可適當縮小移位'))}
+ if(tab=='排版'){let cs=slides[cur];
+  bar.append(primaryBtn('AI整理',aiOrganize),el('button','挑背景',()=>{tab='背景';render()}),logoBtn(),
+   el('button','本頁滿版：'+(cs&&cs.fullBleed?'開':'關'),()=>setFullBleed(slides[cur],!(slides[cur]&&slides[cur].fullBleed))),
+   el('button','整份滿版',()=>setAllFullBleed(true)),
+   el('button','整份非滿版',()=>setAllFullBleed(false)),
+   hint('滿版自己決定，可逐頁切換或整份套用，滿版鋪滿可用區、非滿版維持中間白區留白，字幕行與老師區都留空'))}
  if(tab=='背景'){bar.append(el('button','上傳背景圖',()=>pick('image/*','bg')),el('button','移除背景',()=>{bgData='';slides.forEach(sl=>{sl.bgData='';sl.bgOrig=''});render()}),logoBtn(),hint('右側列出第二版擷取到的背景，自己挑一張套用'))}
- if(tab=='圖源確認'){bar.append(hint('逐張填來源並勾選確認，全部確認後下載第三版'),primaryBtn('下載第三版',exportPptx))}
+ if(tab=='圖源確認'){bar.append(hint('逐張填來源並勾選確認，全部確認後下載第三版'),primaryBtn('下載第三版PPTX',()=>exportPptx('pptx')),el('button','下載ZIP包',()=>exportPptx('zip')))}
  if(tab=='檢查'){let imgs=slides.flatMap(s=>s.elements).filter(e=>e.type=='image');bar.append(el('span',slides.length+'頁，圖'+imgs.length+'，缺圖源'+imgs.filter(i=>!i.source).length+'，侵入老師區'+slides.flatMap(s=>s.elements).filter(hitsTeacher).length))}
- if(tab=='匯出'){bar.append(primaryBtn('下載第三版',exportPptx),hint('第三版為可編輯PPTX，老師區保持空白'))}
+ if(tab=='匯出'){bar.append(primaryBtn('下載第三版PPTX',()=>exportPptx('pptx')),el('button','下載ZIP包',()=>exportPptx('zip')),hint('可選PPTX，或ZIP包（內含PPTX與圖源清單），滿版設定同步匯出，老師區保持空白'))}
  let gb=$('#guideLogoBtn');if(gb)gb.textContent=logoRemoved?'還原LOGO':'一鍵去除LOGO';
  renderThumbs();renderStage();renderPanel();
  $('#count').textContent=slides.length?(cur+1)+' / '+slides.length:''}
 function renderThumbs(){let t=$('#thumbs');t.innerHTML='';
- if(!slides.length){let d=el('div','尚未上傳\n上傳第一版原始檔後，這裡會列出每一頁');d.className='empty';d.style.whiteSpace='pre-line';t.append(d);return}
+ if(!slides.length){let d=el('div','尚未上傳，上傳第一版原始檔後，這裡會列出每一頁');d.className='empty';d.style.whiteSpace='pre-line';t.append(d);return}
  slides.forEach((s,i)=>{let d=el('div','',()=>{cur=i;sel=null;render()});d.className='thumb'+(i==cur?' on':'');
-  d.append(el('b','第'+(i+1)+'頁'+(s.isCatalog?'・目錄':'')));
+  d.append(el('b','第'+(i+1)+'頁'+(s.isCatalog?'・目錄':'')+(s.fullBleed?'・滿版':'')));
   d.append(document.createTextNode((s.elements.find(e=>e.type=='text')?.text||'').slice(0,36)));t.append(d)})}
 function renderStage(){let cb=currentBg();$('#bg').src=cb||'';$('#bg').style.display=cb?'':'none';$('#fade').style.opacity=bgFade;$('#guide').style.display=slides.length?'none':'';
  let t=$('#teacher');Object.assign(t.style,{left:teacher.x+'%',top:teacher.y+'%',width:teacher.w+'%',height:teacher.h+'%'});
@@ -562,8 +646,8 @@ function renderStage(){let cb=currentBg();$('#bg').src=cb||'';$('#bg').style.dis
  s.elements.filter(e=>e.type=='image').forEach(e=>{let st=sourceText(e);if(!st)return;
   let p=el('div',st);p.className='srcbox';
   let sy=e.y+e.h+1;if(sy>SUBTITLE_TOP-5)sy=Math.max(2,e.y-7); // 圖源避開底部字幕行
-  let sw=Math.max(e.w,30);if(e.x<teacher.x)sw=Math.min(sw,teacher.x-e.x);
-  Object.assign(p.style,{left:e.x+'%',top:sy+'%',width:sw+'%',fontSize:(11*0.104)+'cqw',fontFamily:fontStack()});
+  let sw=e.w;if(e.x<teacher.x)sw=Math.min(sw,teacher.x-e.x);
+  Object.assign(p.style,{left:e.x+'%',top:sy+'%',width:sw+'%',fontSize:(10*0.104)+'cqw',fontFamily:fontStack()});
   box.append(p)})}
 function teacherControls(p){
  p.append(el('h3','老師區'));
@@ -582,7 +666,19 @@ function teacherControls(p){
  h.oninput=()=>setH(h.value);hn.onchange=()=>setH(hn.value);row2.append(h,hn);p.append(row2);
  let bad=badCount();p.append(el('div',bad?('侵入老師區：'+bad+'個'):'老師區：空白'));
  p.append(el('hr'))}
-function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
+function fullBleedControls(p){
+ p.append(el('h3','滿版'));
+ let d=el('p','自己決定要不要滿版，可逐頁切換，也可整份套用，滿版時圖片或內容鋪滿可用區，非滿版維持中間白區留白，底部字幕行與右下老師區都留空，匯出PPTX與ZIP同步');d.className='desc';p.append(d);
+ let cs=slides[cur];
+ let lab=el('label');lab.style.cssText='display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer';
+ let cb=el('input');cb.type='checkbox';cb.checked=!!(cs&&cs.fullBleed);cb.style.width='auto';cb.disabled=!cs;
+ cb.onchange=()=>setFullBleed(slides[cur],cb.checked);
+ lab.append(cb,document.createTextNode('本頁滿版'+(cs?('（第'+(cur+1)+'頁）'):'（尚未上傳）')));p.append(lab);
+ let row=el('div');row.className='rowbtns';
+ row.append(el('button','整份滿版',()=>setAllFullBleed(true)),
+            el('button','整份非滿版',()=>setAllFullBleed(false)));
+ p.append(row);p.append(el('hr'))}
+function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);fullBleedControls(p);
 
  if(tab=='圖源確認'){
   p.append(el('h3','圖源確認'));
@@ -592,7 +688,7 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
               el('button','一鍵確認已核對候選',confirmCheckedCandidates));
   p.append(brow);
   let list=allImages();
-  if(!list.length){let e=el('div','沒有圖片\\n確認完成，可下載第三版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
+  if(!list.length){let e=el('div','沒有圖片\，確認完成，可下載第三版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
   list.forEach(({im,page,idx})=>{
    let box=el('div');box.style.cssText='border-top:1px solid #dde6e3;padding:12px 0';
    let filled=!!sourceText(im);
@@ -659,13 +755,13 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
   });
   let left=unconfirmedCount();
   let foot=el('p',left?('還剩'+left+'張待確認'):'圖源全部確認完成');foot.className='desc';p.append(foot);
-  let row=el('div');row.className='rowbtns';row.append(primaryBtn('下載第三版',exportPptx));p.append(row);
+  let row=el('div');row.className='rowbtns';row.append(primaryBtn('下載第三版PPTX',()=>exportPptx('pptx')),el('button','下載ZIP包',()=>exportPptx('zip')));p.append(row);
   return}
  if(tab=='背景'||tab=='排版'){
   p.append(el('h3','背景'));
   let bd=el('p','背景從第二版裡面挑，點一張套用到目前頁，目錄頁預設用目錄背景');bd.className='desc';p.append(bd);
   let cands=exampleBackgrounds();
-  if(!cands.length){let e=el('div','尚未擷取到背景\n先上傳第二版範例改版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
+  if(!cands.length){let e=el('div','尚未擷取到背景，先上傳第二版範例改版');e.className='empty';e.style.whiteSpace='pre-line';p.append(e)}
   let grid=el('div');grid.id='bgs';
   cands.forEach(b=>{let item=el('div','',()=>{pickedBg=b.data;bgData=b.data;if(slides[cur])slides[cur].bgData=b.data;render()});
    item.className='bgitem'+(b.data==currentBg()?' on':'');
@@ -707,7 +803,24 @@ function renderPanel(){let p=$('#panel');p.innerHTML='';teacherControls(p);
   p.append(el('label','圖片大小'));let s=el('input');s.type='range';s.min=8;s.max=70;s.value=sel.w;
   s.oninput=()=>{let k=+s.value/sel.w;sel.w*=k;sel.h*=k;avoidTeacher(sel);renderStage()};p.append(s);
   p.append(el('label','圖源'));let src=el('input');src.type='text';src.value=sel.source;src.placeholder='打圖片來源，匯出自動加「圖片來源：」';src.oninput=()=>{sel.srcName=src.value;sel.source=sourceText(sel).replace(/^圖片來源：/,'');renderStage()};p.append(src)}}
-async function exportPptx(){
+function sourceListText(){
+ let lines=['圖源清單',''];
+ let list=allImages();
+ if(!list.length)lines.push('（本簡報沒有圖片）');
+ list.forEach(({im,page,idx})=>{
+  lines.push('第'+page+'頁・第'+idx+'張圖'+(slides[page-1]&&slides[page-1].fullBleed?'（滿版）':''));
+  lines.push(sourceText(im)||'圖片來源：（未填）');
+  let cand=im.candidate||{};
+  if(cand.rights)lines.push('授權狀態：'+cand.rights+(im.license?'，'+im.license:''));
+  else if(im.license)lines.push('授權：'+im.license);
+  if(im.url)lines.push('網址：'+im.url);
+  lines.push('')});
+ lines.push('滿版頁面：'+(slides.map((sl,i)=>sl.fullBleed?('第'+(i+1)+'頁'):null).filter(Boolean).join('、')||'無（全部非滿版）'));
+ return lines.join('\n')}
+function downloadBlob(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function exportPptx(format){
  if(!decks.first||!slides.length)return alert('先上傳第一版原始檔');
  if(!organized){alert('先按AI整理');return}
  let left=unconfirmedCount();
@@ -719,11 +832,24 @@ async function exportPptx(){
   for(let e of s.elements){let x=e.x/100*13.333,y=e.y/100*7.5,w=e.w/100*13.333,h=e.h/100*7.5;
    if(e.type=='image'){sl.addImage({data:e.data,x,y,w,h});
    let st=sourceText(e);
-   if(st){let sy=y+h;let srcBox={x:e.x,y:(sy/7.5*100),w:e.w,h:4};
-    if(sy>6.3)sy=Math.max(0,y-.45); // 圖源避開底部字幕行（90% 以下）
-    sl.addText(fontRuns(st,{}),{x,y:sy,w:Math.max(w,4),h:.42,fontSize:11,color:'333333',lineSpacingMultiple:1.3})}}
+   if(st){let sy=Math.min(y+h,6.0); // 圖源在圖正下方、y<86%結束，下面留字幕行
+    let sw=Math.max(w,4);
+    let tx=teacher.x/100*13.333,ty=teacher.y/100*7.5;
+    if(sy+.42>ty&&x<tx)sw=Math.min(sw,Math.max(.5,tx-x)); // 圖源不侵入右下老師區（滿版也一樣）
+    sl.addText(fontRuns(st,{}),{x,y:sy,w:sw,h:.42,fontSize:10,color:'333333',lineSpacingMultiple:1.3})}}
    else sl.addText(fontRuns(e.text,{}),{x,y,w,h,fontSize:e.size,bold:e.bold,color:e.color.replace('#',''),align:e.align||'left',bullet:!!e.bullet,valign:'top',margin:0,lineSpacingMultiple:e.lineSpacing||1.35})}
   if(s.notes)sl.addNotes(s.notes)}
- await pptx.writeFile({fileName:'第三版.pptx'});$('#status').textContent='已下載第三版PPTX'}
+ if(format=='zip'){
+  // ZIP包：內含第三版PPTX與圖源清單，用bundle內建JSZip，不另外下載程式庫
+  if(typeof JSZip=='undefined'){alert('ZIP程式庫沒載入，先下載PPTX');return}
+  let blob=await pptx.write({outputType:'blob'});
+  let zip=new JSZip();
+  zip.file('第三版.pptx',blob);
+  zip.file('圖源清單.txt',sourceListText());
+  let zb=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+  downloadBlob(zb,'第三版.zip');
+  $('#status').textContent='已下載ZIP包（內含第三版PPTX與圖源清單）';
+ }else{
+  await pptx.writeFile({fileName:'第三版.pptx'});$('#status').textContent='已下載第三版PPTX'}}
 render();
 </script></body></html>
